@@ -129,12 +129,17 @@ function renderIndex() {
       ? `<img class="card-avatar-img" src="${data.__avatar}" alt="${nome}">`
       : `<div class="card-avatar">${initial}</div>`;
 
-    const statLabel1 = isCreature ? 'ND' : 'Físico';
-    const statLabel2 = isCreature ? 'Carne' : 'Mental';
-    const statLabel3 = 'Alma';
-    const statVal1 = isCreature ? (data.c_nd || '—') : fisico;
-    const statVal2 = isCreature ? (data.c_carne_total || '—') : mental;
-    const statVal3 = isCreature ? (data.c_apt_alma || '—') : alma;
+    const markedMD = Object.keys(data).filter(key => /^descontrole_\d+$/.test(key) && data[key] === true).length;
+    const survivorCarne = data.carne_atual !== undefined ? data.carne_atual : (data.carne_total ?? '—');
+    const survivorEnergia = data.energia_atual !== undefined ? data.energia_atual : (data.energia_total ?? '—');
+    const creatureCarne = data.c_carne_atual !== undefined ? data.c_carne_atual : (data.c_carne_total ?? '—');
+    const creatureCorrompidos = data.c_corrompidos_atual !== undefined ? data.c_corrompidos_atual : (data.c_corrompidos_total ?? '—');
+    const statLabel1 = isCreature ? 'ND' : 'Carne';
+    const statLabel2 = isCreature ? 'Carne' : 'MD Marcadas';
+    const statLabel3 = isCreature ? 'Corrompidos' : 'Energia';
+    const statVal1 = isCreature ? (data.c_nd ?? '—') : survivorCarne;
+    const statVal2 = isCreature ? creatureCarne : markedMD;
+    const statVal3 = isCreature ? creatureCorrompidos : survivorEnergia;
 
     card.innerHTML = `
       <div class="card-header" style="cursor:pointer;">
@@ -1712,6 +1717,8 @@ function restoreAcoes(acoes) {
 ════════════════════════════════════════════════════ */
 function applySheetType(type) {
   const isSurvivor = (type !== 'creature');
+  document.getElementById('sheet-name-label').textContent = isSurvivor ? 'Personagem' : 'Criatura';
+  document.getElementById('sheet-player-field').style.display = isSurvivor ? '' : 'none';
   document.getElementById('sheet-tab-nav').style.display = isSurvivor ? '' : 'none';
   document.getElementById('creature-tab-nav').style.display = isSurvivor ? 'none' : '';
 

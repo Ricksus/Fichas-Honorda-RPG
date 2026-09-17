@@ -1,4 +1,4 @@
-const CACHE_NAME = 'honorda-rpg-v9';
+const CACHE_NAME = 'honorda-rpg-v10';
 
 // Arquivos essenciais para funcionar offline
 const ASSETS_TO_CACHE = [
