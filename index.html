@@ -104,6 +104,7 @@
       <input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="onAvatarFileSelected(event)">
     </div>
     <div class="header-actions">
+      <button class="btn-action roll-history-btn" type="button" onclick="openRollHistory()" title="Histórico de rolagens" aria-label="Histórico de rolagens">☷ Histórico</button>
       <button class="btn-action" id="btn-sync-sheet" onclick="openSyncModal()" style="display:flex;align-items:center;gap:5px;" title="Sincronizar">
         <span id="sync-dot-sheet" style="width:6px;height:6px;border-radius:50%;background:var(--text-dim);display:inline-block;"></span>
         Sync
@@ -667,6 +668,27 @@
 </div><!-- /screen-sheet -->
 
 <!-- MODAL: Novo Personagem -->
+<div class="modal-overlay" id="modal-roll-result" onclick="if(event.target===this)closeRollResult()">
+  <div class="modal-box roll-result-modal" role="dialog" aria-modal="true" aria-labelledby="roll-result-title">
+    <div class="modal-title" id="roll-result-title">⚄ Resultado da Rolagem</div>
+    <div id="roll-result-content"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" type="button" onclick="closeRollResult()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-roll-history" onclick="if(event.target===this)closeRollHistory()">
+  <div class="modal-box roll-history-modal" role="dialog" aria-modal="true" aria-labelledby="roll-history-title">
+    <div class="modal-title" id="roll-history-title">☷ Histórico de Rolagens</div>
+    <div class="roll-history-list" id="roll-history-list"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary danger" type="button" id="btn-clear-roll-history" onclick="clearRollHistory()">Esvaziar</button>
+      <button class="btn-primary" type="button" onclick="closeRollHistory()">Fechar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-new-char">
   <div class="modal-box">
     <div class="modal-title" id="modal-title-text">✦ Novo Sobrevivente</div>

@@ -14,10 +14,37 @@ const TECNICAS = [
   "Pilotagem","Poder","Religião","Sobrevivência","Tecnologia","Truques"
 ];
 
+const APTIDOES = [
+  { value: 'fisico', label: 'Físico', short: 'FIS' },
+  { value: 'destreza', label: 'Destreza', short: 'DES' },
+  { value: 'mental', label: 'Mental', short: 'MEN' },
+  { value: 'presenca', label: 'Presença', short: 'PRE' },
+  { value: 'alma', label: 'Alma', short: 'ALM' }
+];
+
+const APTIDAO_BASE_TECNICA = {
+  'Acrobacia': 'destreza', 'Adestramento': 'presenca', 'Analisar': 'mental',
+  'Armas Brancas': 'fisico', 'Armas de Fogo': 'destreza', 'Arquearia': 'destreza',
+  'Arremesso': 'fisico', 'Arte': 'presenca', 'Atletismo': 'fisico',
+  'Ciências': 'mental', 'Computação': 'mental', 'Encontrar': 'mental',
+  'Escutar': 'mental', 'Furtividade': 'destreza', 'Intimidar': 'presenca',
+  'Intuição': 'mental', 'Lábia': 'presenca', 'Lembrar': 'mental',
+  'Linguagem': 'mental', 'Lutar': 'fisico', 'Medicina': 'mental',
+  'Percepção': 'mental', 'Persuasão': 'presenca', 'Pilotagem': 'mental',
+  'Poder': 'alma', 'Religião': 'alma', 'Sobrevivência': 'mental',
+  'Tecnologia': 'mental', 'Truques': 'destreza'
+};
+
+const APTIDAO_BASE_RESISTENCIA = {
+  bloqueio: 'fisico', esquiva: 'destreza', revidar: '', constituicao: 'fisico',
+  emocional: 'mental', obscura: 'alma'
+};
+
 let currentCharId = null;
 let currentSheetType = 'survivor';
 let saveTimeout = null;
 let isAppLoadingData = false;
+let rollHistory = [];
 /* ════════════════════════════════════════════════════
    GERENCIAMENTO DE PERSONAGENS (INDEX)
 ════════════════════════════════════════════════════ */
@@ -162,7 +189,11 @@ document.getElementById('modal-new-char').addEventListener('click', function(e) 
   if (e.target === this) closeModal();
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape') {
+    closeModal();
+    closeRollResult();
+    closeRollHistory();
+  }
   if (e.key === 'Enter' && document.getElementById('modal-new-char').classList.contains('open')) createNewChar();
 });
 
@@ -255,14 +286,8 @@ function buildDynamicElements() {
 
   // equip-list is now dynamic via addEquip()
 
-  const tecBody = document.getElementById('tecnicas-body');
-  tecBody.innerHTML = '';
-  TECNICAS.forEach((tec, idx) => {
-    const div = document.createElement('div');
-    div.className = 'tec-item';
-    div.innerHTML = `<label>${tec}</label><input type="number" id="tec_${idx}" min="0" max="6">`;
-    tecBody.appendChild(div);
-  });
+  buildRollableTechniques('tecnicas-body', '');
+  buildRollableResistances('');
 
   const traumaList = document.getElementById('trauma-temp-list');
   traumaList.innerHTML = '';
@@ -289,16 +314,8 @@ function buildDynamicElements() {
 
   setupEssencias();
 
-  const cTecBody = document.getElementById('c-tecnicas-body');
-  if (cTecBody) {
-    cTecBody.innerHTML = '';
-    TECNICAS.forEach((tec, idx) => {
-      const div = document.createElement('div');
-      div.className = 'tec-item';
-      div.innerHTML = `<label>${tec}</label><input type="number" id="c_tec_${idx}" min="0" max="6">`;
-      cTecBody.appendChild(div);
-    });
-  }
+  buildRollableTechniques('c-tecnicas-body', 'c_');
+  buildRollableResistances('c_');
 
   const fraquezaList = document.getElementById('fraqueza-list');
   if (fraquezaList) {
@@ -310,6 +327,149 @@ function buildDynamicElements() {
       fraquezaList.appendChild(row);
     }
   }
+}
+
+function aptidaoOptions(defaultValue, allowEmpty = false) {
+  const empty = allowEmpty ? '<option value="">— Escolher —</option>' : '';
+  return empty + APTIDOES.map(apt =>
+    `<option value="${apt.value}"${apt.value === defaultValue ? ' selected' : ''}>${apt.short}</option>`
+  ).join('');
+}
+
+function buildRollableTechniques(containerId, prefix) {
+  const tecBody = document.getElementById(containerId);
+  if (!tecBody) return;
+  tecBody.innerHTML = '';
+  TECNICAS.forEach((tec, idx) => {
+    const div = document.createElement('div');
+    div.className = 'tec-item rollable-item';
+    div.innerHTML = `
+      <div class="rollable-name"><label for="${prefix}tec_${idx}">${tec}</label><button type="button" class="roll-dice-btn" title="Rolar ${tec}" aria-label="Rolar ${tec}">⚄</button><select id="${prefix}tec_${idx}_aptidao" class="aptidao-select" data-default-value="${APTIDAO_BASE_TECNICA[tec]}" aria-label="Aptidão base de ${tec}">${aptidaoOptions(APTIDAO_BASE_TECNICA[tec])}</select></div>
+      <input type="number" id="${prefix}tec_${idx}" min="0" max="6">`;
+    div.querySelector('.roll-dice-btn').addEventListener('click', () => rollTest(prefix, `${prefix}tec_${idx}`, `${prefix}tec_${idx}_aptidao`, tec));
+    div.querySelector('.aptidao-select').addEventListener('change', schedSave);
+    tecBody.appendChild(div);
+  });
+}
+
+function buildRollableResistances(prefix) {
+  document.querySelectorAll(`.res-item input[id^="${prefix}res_"]`).forEach(input => {
+    const row = input.closest('.res-item');
+    if (!row || row.dataset.rollableReady) return;
+    const key = input.id.replace(`${prefix}res_`, '');
+    const label = row.querySelector('label');
+    const name = label.textContent.trim();
+    const selectId = `${input.id}_aptidao`;
+    row.classList.add('rollable-item');
+    row.dataset.rollableReady = 'true';
+    label.insertAdjacentHTML('afterend', `<button type="button" class="roll-dice-btn" title="Rolar ${name}" aria-label="Rolar ${name}">⚄</button>`);
+    input.insertAdjacentHTML('afterend', `<select id="${selectId}" class="aptidao-select" data-default-value="${APTIDAO_BASE_RESISTENCIA[key]}" aria-label="Aptidão base de ${name}">${aptidaoOptions(APTIDAO_BASE_RESISTENCIA[key], key === 'revidar')}</select>`);
+    row.querySelector('.roll-dice-btn').addEventListener('click', () => rollTest(prefix, input.id, selectId, name));
+    row.querySelector('.aptidao-select').addEventListener('change', schedSave);
+  });
+}
+
+function rollTest(prefix, valueId, aptitudeId, testName) {
+  const aptitude = document.getElementById(aptitudeId)?.value;
+  const aptitudeName = APTIDOES.find(item => item.value === aptitude)?.label;
+  const skill = parseInt(document.getElementById(valueId)?.value, 10) || 0;
+  const diceCount = parseInt(document.getElementById(`${prefix}apt_${aptitude}`)?.value, 10) || 0;
+
+  if (!aptitude || !aptitudeName) {
+    showRollResult({ testName, error: 'Escolha uma aptidão-base antes de rolar este teste.' });
+    return;
+  }
+  if (diceCount < 1) {
+    showRollResult({ testName, error: `${aptitudeName} precisa ter ao menos 1 ponto para realizar a rolagem.` });
+    return;
+  }
+
+  const dice = Array.from({ length: diceCount }, () => Math.floor(Math.random() * 10) + 1);
+  const ones = dice.filter(result => result === 1).length;
+  const tens = dice.filter(result => result === 10).length;
+  const normalHits = dice.filter(result => result <= skill).length;
+  const hits = normalHits + ones - tens;
+
+  if (ones) addExtremePoints(ones);
+  addRollToHistory({ testName, aptitudeName, skill, dice, hits, ones, tens, criticalSuccess: ones >= 2, criticalDisaster: tens >= 2 });
+  showRollResult({ testName, aptitudeName, skill, dice, hits, ones, tens });
+}
+
+function addRollToHistory(roll) {
+  rollHistory.unshift({ ...roll, timestamp: Date.now() });
+  rollHistory = rollHistory.slice(0, 100);
+  schedSave();
+}
+
+function openRollHistory() {
+  renderRollHistory();
+  document.getElementById('modal-roll-history').classList.add('open');
+}
+
+function closeRollHistory() {
+  document.getElementById('modal-roll-history').classList.remove('open');
+}
+
+function clearRollHistory() {
+  if (!rollHistory.length || !confirm('Esvaziar todo o histórico de rolagens desta ficha?')) return;
+  rollHistory = [];
+  schedSave();
+  renderRollHistory();
+}
+
+function renderRollHistory() {
+  const list = document.getElementById('roll-history-list');
+  const clearButton = document.getElementById('btn-clear-roll-history');
+  if (!rollHistory.length) {
+    list.innerHTML = '<div class="roll-history-empty">Nenhuma rolagem registrada ainda.</div>';
+    clearButton.disabled = true;
+    return;
+  }
+  clearButton.disabled = false;
+  list.innerHTML = rollHistory.map(roll => {
+    const date = new Date(roll.timestamp).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    const critical = roll.criticalSuccess && roll.criticalDisaster ? 'Sucesso e Desastre Crítico' : roll.criticalSuccess ? 'Sucesso Crítico' : roll.criticalDisaster ? 'Desastre Crítico' : roll.hits > 0 ? 'Sucesso' : 'Falha';
+    return `<article class="roll-history-entry">
+      <div><strong>${roll.testName}</strong><span class="roll-history-meta">${roll.aptitudeName} · ${roll.dice.length}d10 · valor ${roll.skill}</span></div>
+      <div class="roll-history-hits">${roll.hits} acerto${roll.hits === 1 ? '' : 's'}</div>
+      <div class="roll-history-dice">[${roll.dice.join(', ')}] <span>${critical}</span></div>
+      <time>${date}</time>
+    </article>`;
+  }).join('');
+}
+
+function addExtremePoints(amount) {
+  const input = document.getElementById('extremos_atual');
+  const maxInput = document.getElementById('extremos_total');
+  if (!input) return; // Criaturas não usam Pontos Extremos na ficha atual.
+  const current = parseInt(input.value, 10) || 0;
+  const maximum = parseInt(maxInput?.value, 10);
+  input.value = Number.isFinite(maximum) && maximum >= 0 ? Math.min(current + amount, maximum) : current + amount;
+  schedSave();
+}
+
+function showRollResult(result) {
+  const modal = document.getElementById('modal-roll-result');
+  const content = document.getElementById('roll-result-content');
+  if (result.error) {
+    content.innerHTML = `<div class="roll-test-name">${result.testName}</div><p class="roll-error">${result.error}</p>`;
+  } else {
+    const criticalSuccess = result.ones >= 2;
+    const criticalDisaster = result.tens >= 2;
+    const outcome = criticalSuccess && criticalDisaster ? 'Sucesso e Desastre Crítico' : criticalSuccess ? 'Sucesso Crítico' : criticalDisaster ? 'Desastre Crítico' : result.hits > 0 ? 'Sucesso' : 'Falha';
+    content.innerHTML = `
+      <div class="roll-test-name">${result.testName}</div>
+      <div class="roll-context">${result.aptitudeName} · ${result.dice.length}d10 · Técnica/Resistência ${result.skill}</div>
+      <div class="roll-hits">${result.hits} <span>acerto${result.hits === 1 ? '' : 's'}</span></div>
+      <div class="roll-outcome ${criticalSuccess ? 'critical-success' : ''} ${criticalDisaster ? 'critical-disaster' : ''}">${outcome}</div>
+      <div class="roll-dice-list">${result.dice.map(value => `<span class="roll-die ${value === 1 ? 'die-one' : ''} ${value === 10 ? 'die-ten' : ''}">${value}</span>`).join('')}</div>
+      <div class="roll-details">Acertos pela técnica: ${result.dice.filter(value => value <= result.skill).length} · Bônus por 1: +${result.ones} · Penalidade por 10: -${result.tens}${result.ones ? `<br>+${result.ones} Ponto${result.ones === 1 ? '' : 's'} Extremo${result.ones === 1 ? '' : 's'} adicionado${result.ones === 1 ? '' : 's'}.` : ''}</div>`;
+  }
+  modal.classList.add('open');
+}
+
+function closeRollResult() {
+  document.getElementById('modal-roll-result').classList.remove('open');
 }
 
 /* ════════════════════════════════════════════════════
@@ -482,7 +642,7 @@ document.querySelectorAll('.creature-tab').forEach(btn => {
 function collectSheetData() {
   const data = {};
 
-  document.querySelectorAll('#screen-sheet input[id], #screen-sheet textarea[id]').forEach(el => {
+  document.querySelectorAll('#screen-sheet input[id], #screen-sheet textarea[id], #screen-sheet select[id]').forEach(el => {
     if (el.id) data[el.id] = el.value;
   });
 
@@ -519,6 +679,7 @@ function collectSheetData() {
   data['__habsSurv'] = collectHabilidadesSurv();
   data['__energiasSurv'] = collectEnergiasSurv();
   data['__poderesSurv'] = collectPoderesSurv();
+  data['__rollHistory'] = rollHistory;
   data['__sheetType'] = currentSheetType;
 
   return data;
@@ -527,16 +688,17 @@ function collectSheetData() {
 function loadSheet(id) {
   isAppLoadingData = true; // <-- BLOQUEIA GATILHOS DE SALVAMENTO AO ABRIR A FICHA
   const data = getCharData(id);
+  rollHistory = Array.isArray(data.__rollHistory) ? data.__rollHistory : [];
 
-  document.querySelectorAll('#screen-sheet input[id], #screen-sheet textarea[id]').forEach(el => {
-    el.value = '';
+  document.querySelectorAll('#screen-sheet input[id], #screen-sheet textarea[id], #screen-sheet select[id]').forEach(el => {
+    el.value = el.tagName === 'SELECT' ? (el.dataset.defaultValue || '') : '';
     delete el.dataset.manualEdit;
   });
   document.querySelectorAll('.diamond-check, .essencia-dot').forEach(el => el.classList.remove('checked'));
   document.querySelectorAll('.check-label').forEach(el => el.classList.remove('checked'));
   document.querySelectorAll('.trauma-toggle').forEach(el => el.classList.remove('checked'));
 
-  document.querySelectorAll('#screen-sheet input[id], #screen-sheet textarea[id]').forEach(el => {
+  document.querySelectorAll('#screen-sheet input[id], #screen-sheet textarea[id], #screen-sheet select[id]').forEach(el => {
     if (data[el.id] !== undefined) el.value = data[el.id];
   });
 
