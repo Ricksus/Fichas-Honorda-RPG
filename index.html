@@ -119,6 +119,7 @@
     <button class="tab-btn active" data-tab="0">I — Estatísticas</button>
     <button class="tab-btn" data-tab="1">II — Habilidades</button>
     <button class="tab-btn" data-tab="2">III — Traumas & Lore</button>
+    <button class="tab-btn" data-tab="3">IV — Conjuração</button>
   </nav>
   <!-- TABS CRIATURA -->
   <nav class="tab-nav" id="creature-tab-nav" style="display:none;">
@@ -147,7 +148,7 @@
         </div>
 
         <div class="apt-item">
-          <div class="apt-label">Destreza</div>
+          <div class="apt-label">Reflexos</div>
           <div class="apt-ring"><input type="number" id="apt_destreza" min="1" max="6" oninput="recalcCrit('apt_destreza')"></div>
           <div class="apt-crit">
             <span class="apt-crit-label">Crítico</span>
@@ -156,7 +157,7 @@
         </div>
 
         <div class="apt-item">
-          <div class="apt-label">Mental</div>
+          <div class="apt-label">Mente</div>
           <div class="apt-ring"><input type="number" id="apt_mental" min="1" max="6" oninput="recalcCrit('apt_mental')"></div>
           <div class="apt-crit">
             <span class="apt-crit-label">Crítico</span>
@@ -173,14 +174,6 @@
           </div>
         </div>
 
-        <div class="apt-item">
-          <div class="apt-label">Alma</div>
-          <div class="apt-ring"><input type="number" id="apt_alma" min="1" max="6" oninput="recalcCrit('apt_alma')"></div>
-          <div class="apt-crit">
-            <span class="apt-crit-label">Crítico</span>
-            <div class="crit-ring crit-display" id="apt_alma_crit">—</div>
-          </div>
-        </div>
       </div><!-- /aptidoes-col -->
 
       <!-- COLUNA CENTRAL -->
@@ -205,10 +198,10 @@
             <span class="deco-label">Pontos de Estado</span>
             <span>✦</span>
           </div>
-          <div class="estado-row">
+          <div class="estado-row estado-row-full">
             <div class="estado-box" style="border:1px solid rgba(160,35,35,0.25);">
               <div class="estado-title">Pontos de Carne</div>
-              <div class="estado-calc-hint" id="carne-formula">6 + Físico + Constituição</div>
+              <div class="estado-calc-hint" id="carne-formula">Físico × 5</div>
               <div class="estado-inputs">
                 <input type="number" id="carne_atual" class="carne-atual" min="0">
                 <span class="estado-sep">/</span>
@@ -220,37 +213,23 @@
                 <button type="button" class="ajuste-btn" onclick="applyAjuste('carne_atual','carne_ajuste','carne_total')">Aplicar</button>
               </div>
             </div>
-            <div class="estado-box" style="border:1px solid rgba(40,70,160,0.25);">
-              <div class="estado-title">Pontos de Energia</div>
-              <div class="estado-calc-hint" id="energia-formula">8 + Alma</div>
-              <div class="estado-inputs">
-                <input type="number" id="energia_atual" class="energia-atual" min="0">
-                <span class="estado-sep">/</span>
-                <input type="number" id="energia_total" min="0">
-              </div>
-              <div class="estado-labels"><span>Atual</span><span></span><span>Total</span></div>
-              <div class="ajuste-row">
-                <input type="text" id="energia_ajuste" placeholder="+/-" maxlength="5" oninput="sanitizeAjusteInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyAjuste('energia_atual','energia_ajuste','energia_total');}">
-                <button type="button" class="ajuste-btn" onclick="applyAjuste('energia_atual','energia_ajuste','energia_total')">Aplicar</button>
-              </div>
-            </div>
           </div>
         </div>
 
-        <!-- Marcas de Descontrole -->
+        <!-- Pontos de Fadiga -->
         <div class="panel descontrole-panel">
-          <div class="panel-title">Marcas de Descontrole</div>
+          <div class="panel-title">Pontos de Fadiga</div>
           <div class="panel-body">
             <div class="diamonds-row" id="diamonds-row"></div>
             <div class="descontrole-bonus-row">
               <span class="descontrole-bonus-label">Máx. Bônus Manual</span>
-              <input type="number" class="descontrole-bonus-input" id="descontrole_bonus_manual" min="0" max="20" value="0" oninput="recalcCorrompidos()">
+              <input type="number" class="descontrole-bonus-input" id="descontrole_bonus_manual" min="0" max="20" value="0" oninput="recalcFadiga()">
             </div>
           </div>
         </div>
 
-        <!-- Pontos Extremos e Corrompidos -->
-        <div class="pontos-extras-row">
+        <!-- Pontos Extremos -->
+        <div class="pontos-extras-row pontos-extras-row-full">
           <div class="pontos-box extremos" style="border:1px solid rgba(120,90,20,0.3);">
             <div class="pontos-title">Pontos Extremos</div>
             <div class="pontos-calc-hint">Inicia em 0 / 30</div>
@@ -261,37 +240,14 @@
             </div>
             <div class="estado-labels"><span>Atual</span><span></span><span>Total</span></div>
           </div>
-          <div class="pontos-box corrompidos" style="border:1px solid rgba(100,50,100,0.3);">
-            <div class="pontos-title">Pontos Corrompidos</div>
-            <div class="pontos-calc-hint" id="corrompidos-hint">Máx. marcas: 4 × 2 = 8</div>
-            <div class="estado-inputs">
-              <input type="number" id="corrompidos_atual" min="0" value="0">
-              <span class="estado-sep">/</span>
-              <input type="number" id="corrompidos_total" min="0" readonly style="color:#b070b0;opacity:0.8;">
-            </div>
-            <div class="estado-labels"><span>Atual</span><span></span><span>Total</span></div>
-          </div>
         </div>
 
-        <!-- Níveis -->
-        <div class="niveis-row">
+        <!-- Pontos de Evolução -->
+        <div class="niveis-row niveis-row-full">
           <div class="nivel-box" style="border:1px solid rgba(80,50,25,0.35);">
-            <div class="nivel-label">Nível de Alma</div>
-            <div class="nivel-square"><input type="number" id="nivel_alma" min="1" max="10" oninput="onNivelAlmaChange()"></div>
-            <span class="sub-label">Essência de Alma</span>
-            <div class="essencia-row">
-              <div class="essencia-dot" data-id="essencia_1"></div>
-              <div class="essencia-dot" data-id="essencia_2"></div>
-              <div class="essencia-dot" data-id="essencia_3"></div>
-            </div>
-          </div>
-          <div class="nivel-box" style="border:1px solid rgba(80,50,25,0.35);">
-            <div class="nivel-label">Nível de Sobrevivente</div>
-            <div class="nivel-circle"><input type="number" id="nivel_sobrevivente" min="1" max="10" oninput="onNivelSobreviventeChange()"></div>
-            <span class="sub-label">Pontos de Experiência</span>
-            <div class="xp-row">
-              <input type="number" id="xp_atual" placeholder="Atual" min="0" oninput="onXpAtualChange()">
-              <input type="number" id="xp_total" placeholder="Próx. Nível" min="0" readonly style="opacity:0.7;">
+            <div class="nivel-label">Pontos de Evolução</div>
+            <div class="nivel-circle evolucao-circle">
+              <input type="number" id="evolucao_atual" min="0" value="0" aria-label="Pontos de Evolução">
             </div>
           </div>
         </div>
@@ -406,14 +362,6 @@
             </div>
           </div>
         </div>
-        <div class="panel panel-anatemias-surv">
-          <div class="panel-title">Anatemias</div>
-          <div class="panel-body"><textarea class="lined-textarea" id="txt_anatemias" style="min-height:250px;"></textarea></div>
-        </div>
-        <div class="panel panel-simbolos-surv" style="margin-top:15px;">
-          <div class="panel-title">Símbolos</div>
-          <div class="panel-body"><textarea class="lined-textarea" id="txt_simbolos" style="min-height:310px;"></textarea></div>
-        </div>
       </div> 
       <div>
         <div class="panel mb16 panel-energias-surv">
@@ -431,6 +379,33 @@
             <div id="poderes-surv-list"></div>
             <div class="acoes-add-row">
               <button class="btn-add-acao" style="border-color: rgb(105 20 120 / 50%);color: #dd55ff;" onclick="addPoderSurv()">+ Poder</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ABA 4 — CONJURAÇÃO ══ -->
+  <div class="tab-page" id="tab-3">
+    <div class="page2-grid">
+      <div>
+        <div class="field-group conjuracao-impregnacao">
+          <label for="txt_impregnacao">Impregnação</label>
+          <input type="text" id="txt_impregnacao" autocomplete="off">
+        </div>
+        <div class="panel">
+          <div class="panel-title">Símbolos</div>
+          <div class="panel-body"><textarea class="lined-textarea" id="txt_simbolos" style="min-height:310px;"></textarea></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="panel-title">Anatemias</div>
+          <div class="panel-body">
+            <div id="anatemias-surv-list"></div>
+            <div class="acoes-add-row">
+              <button class="btn-add-acao" style="border-color:rgba(130,70,150,0.6);color:#d090df;" onclick="addAnatemiaSurv()">+ Anatemia</button>
             </div>
           </div>
         </div>
@@ -499,12 +474,12 @@
           <div class="apt-crit"><span class="apt-crit-label">Crítico</span><div class="crit-ring crit-display" id="c_apt_fisico_crit">—</div></div>
         </div>
         <div class="apt-item">
-          <div class="apt-label">Destreza</div>
+          <div class="apt-label">Reflexos</div>
           <div class="apt-ring"><input type="number" id="c_apt_destreza" min="0" max="6" oninput="recalcCreatureCrit('c_apt_destreza')"></div>
           <div class="apt-crit"><span class="apt-crit-label">Crítico</span><div class="crit-ring crit-display" id="c_apt_destreza_crit">—</div></div>
         </div>
         <div class="apt-item">
-          <div class="apt-label">Mental</div>
+          <div class="apt-label">Mente</div>
           <div class="apt-ring"><input type="number" id="c_apt_mental" min="0" max="6" oninput="recalcCreatureCrit('c_apt_mental')"></div>
           <div class="apt-crit"><span class="apt-crit-label">Crítico</span><div class="crit-ring crit-display" id="c_apt_mental_crit">—</div></div>
         </div>
@@ -512,11 +487,6 @@
           <div class="apt-label">Presença</div>
           <div class="apt-ring"><input type="number" id="c_apt_presenca" min="0" max="6" oninput="recalcCreatureCrit('c_apt_presenca')"></div>
           <div class="apt-crit"><span class="apt-crit-label">Crítico</span><div class="crit-ring crit-display" id="c_apt_presenca_crit">—</div></div>
-        </div>
-        <div class="apt-item">
-          <div class="apt-label">Alma</div>
-          <div class="apt-ring"><input type="number" id="c_apt_alma" min="0" max="6" oninput="recalcCreatureCrit('c_apt_alma')"></div>
-          <div class="apt-crit"><span class="apt-crit-label">Crítico</span><div class="crit-ring crit-display" id="c_apt_alma_crit">—</div></div>
         </div>
       </div>
 
@@ -563,19 +533,6 @@
           </div>
         </div>
 
-        <div class="pontos-box corrompidos" style="border:1px solid rgba(100,50,100,0.3);padding:11px;text-align:center;position:relative;">
-          <div class="pontos-title">Pontos Corrompidos</div>
-          <div class="estado-inputs">
-            <input type="number" id="c_corrompidos_atual" class="corrompidos-editavel" min="0" oninput="autoSave()">
-            <span class="estado-sep">/</span>
-            <input type="number" id="c_corrompidos_total" class="corrompidos-editavel" min="0" oninput="autoSave()">
-          </div>
-          <div class="estado-labels"><span>Atual</span><span></span><span>Total</span></div>
-          <div class="ajuste-row">
-            <input type="text" id="c_corrompidos_ajuste" placeholder="+/-" maxlength="5" oninput="sanitizeAjusteInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyAjuste('c_corrompidos_atual','c_corrompidos_ajuste','c_corrompidos_total');}">
-            <button type="button" class="ajuste-btn" onclick="applyAjuste('c_corrompidos_atual','c_corrompidos_ajuste','c_corrompidos_total')">Aplicar</button>
-          </div>
-        </div>
 
         <div class="choque-panel panel-body">
           <div class="choque-title">⚡ Perturbação</div>

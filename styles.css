@@ -642,7 +642,7 @@ input[type="checkbox"] { display: none; }
 ══════════════════════════════════════════════════ */
 .main-grid {
   display: grid;
-  grid-template-columns: 170px 1fr 196px;
+  grid-template-columns: minmax(180px, 0.85fr) minmax(420px, 2fr) minmax(270px, 1.15fr);
   gap: 18px;
   align-items: start;
 }
@@ -770,6 +770,7 @@ input[type="checkbox"] { display: none; }
 
 /* Pontos de Estado */
 .estado-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.estado-row.estado-row-full { grid-template-columns: minmax(0, 1fr); width: 100%; }
 .estado-box { padding: 11px; text-align: center; position: relative; }
 .estado-box::before, .estado-box::after {
   content: ''; position: absolute;
@@ -856,7 +857,8 @@ input[type="checkbox"] { display: none; }
 }
 
 /* Pontos Extremos e Corrompidos */
-.pontos-extras-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pontos-extras-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.pontos-extras-row.pontos-extras-row-full { grid-template-columns: minmax(0, 1fr); width: 100%; }
 .pontos-box { padding: 11px; text-align: center; position: relative; }
 .pontos-box::before, .pontos-box::after {
   content: ''; position: absolute;
@@ -904,6 +906,7 @@ input[type="checkbox"] { display: none; }
 
 /* Níveis */
 .niveis-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.niveis-row.niveis-row-full { grid-template-columns: minmax(0, 1fr); width: 100%; }
 .nivel-box { text-align: center; padding: 12px 8px; position: relative; }
 .nivel-box::before, .nivel-box::after {
   content: ''; position: absolute;
@@ -967,6 +970,8 @@ input[type="checkbox"] { display: none; }
 }
 .xp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .xp-row input { text-align: center; font-size: 11px; }
+.evolucao-circle { margin: 8px auto 2px; }
+.evolucao-circle input { font-size: 1.65rem; }
 
 /* Especialidades */
 .esp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; align-items: start; }
@@ -1030,24 +1035,35 @@ input[type="checkbox"] { display: none; }
   font-family: var(--ff-italic); font-style: italic; border-bottom: 1px solid var(--line);
 }
 .rollable-item { gap: 6px; flex-wrap: nowrap; }
-.rollable-name { display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+.tec-item.rollable-item,
+.res-item.rollable-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px 48px 60px;
+  gap: 6px;
+  justify-content: initial;
+}
+.tec-item.rollable-item label,
+.res-item.rollable-item label {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rollable-name { display: contents; }
 .rollable-name label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roll-dice-btn {
-  width: 23px; height: 23px; padding: 0; border: 1px solid rgba(200,160,80,0.5);
+  width: 28px; height: 28px; padding: 0; border: 1px solid rgba(200,160,80,0.5);
   background: rgba(154,112,32,0.1); color: var(--gold-light); cursor: pointer;
   font-size: 16px; line-height: 1; transition: transform .15s, background .15s, box-shadow .15s;
 }
 .roll-dice-btn:hover { transform: translateY(-1px) rotate(8deg); background: rgba(154,112,32,0.25); box-shadow: 0 0 10px var(--gold-glow); }
 .aptidao-select {
-  width: 43px; margin-left: 0; background: var(--input-bg); color: var(--text-dim);
-  border: none; border-bottom: 1px solid var(--line); padding: 3px 0; font-family: var(--ff-body);
+  width: 100%; min-width: 0; margin-left: 0; background: var(--input-bg); color: var(--text-dim);
+  border: none; border-bottom: 1px solid var(--line); padding: 3px 2px; font-family: var(--ff-body);
   font-size: 9px; cursor: pointer;
 }
 .aptidao-select:focus { outline: none; border-bottom-color: var(--gold-light); }
 .aptidao-select option { background: #0d0b10; color: var(--text-bright); }
-.res-item.rollable-item { justify-content: flex-start; }
-.res-item.rollable-item label { flex: 1; }
-.res-item.rollable-item .aptidao-select { width: 43px; }
+.tec-item.rollable-item input,
+.res-item.rollable-item input { width: 100%; min-width: 0; }
+.res-item.rollable-item .aptidao-select { width: 100%; }
 .roll-result-modal { max-width: 430px; text-align: center; }
 .roll-test-name { color: var(--text-bright); font-family: var(--ff-head); font-size: 16px; letter-spacing: 2px; margin: 5px 0 6px; }
 .roll-context, .roll-details { color: var(--text-dim); font-size: 11px; line-height: 1.55; }
@@ -1080,6 +1096,7 @@ input[type="checkbox"] { display: none; }
    ABA 2 — HABILIDADES
 ══════════════════════════════════════════════════ */
 .page2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.conjuracao-impregnacao { margin-bottom: 15px; }
 .lined-textarea {
   width: 100%; min-height: 220px; border: none;
   background: repeating-linear-gradient(transparent, transparent 23px, rgba(110,60,40,0.18) 24px);
@@ -1397,12 +1414,14 @@ input[type="checkbox"] { display: none; }
 }
 .equip-card.card-collapsed .card-toggle-icon,
 .hab-surv-card.card-collapsed .card-toggle-icon,
-.energia-surv-card.card-collapsed .card-toggle-icon {
+.energia-surv-card.card-collapsed .card-toggle-icon,
+.anatemia-surv-card.card-collapsed .card-toggle-icon {
   transform: rotate(0deg);
 }
 .equip-card.card-collapsed .equip-fields,
 .hab-surv-card.card-collapsed .acao-fields,
-.energia-surv-card.card-collapsed .acao-fields {
+.energia-surv-card.card-collapsed .acao-fields,
+.anatemia-surv-card.card-collapsed .acao-fields {
   display: none;
 }
 .equip-card-header, .acao-card-header { cursor: pointer; }
@@ -1417,7 +1436,8 @@ input[type="checkbox"] { display: none; }
 .equip-name-input, .acao-name-input, .energia-name-input { cursor: text; }
 .equip-card.card-collapsed .equip-card-header,
 .hab-surv-card.card-collapsed .acao-card-header,
-.energia-surv-card.card-collapsed .acao-card-header {
+.energia-surv-card.card-collapsed .acao-card-header,
+.anatemia-surv-card.card-collapsed .acao-card-header {
   margin-bottom: 0;
 }
 .acao-fields { display: grid; gap: 6px; }
@@ -1492,6 +1512,24 @@ input[type="checkbox"] { display: none; }
   margin-bottom: 8px; border-left: 3px solid #3060a0;
 }
 .energia-surv-card:hover { border-color: rgba(60,100,180,0.5); }
+.anatemia-surv-card {
+  background: rgba(10,8,14,0.8); border: 1px solid var(--line);
+  padding: 10px 12px; position: relative; transition: border-color .2s;
+  margin-bottom: 8px; border-left: 3px solid #875099;
+}
+.anatemia-surv-card:hover { border-color: rgba(180,100,200,0.55); }
+.anatemia-type-tag {
+  font-family: var(--ff-head); font-size: 8px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 2px 8px; border: 1px solid rgba(180,100,200,0.55); color: #d090df;
+  background: rgba(130,70,150,0.12); flex-shrink: 0;
+}
+.anatemia-name-input {
+  flex: 1; font-size: 13px; font-family: var(--ff-head); color: var(--text-bright);
+  background: transparent; border: none; border-bottom: 1px solid var(--line); padding: 2px 4px;
+}
+.anatemia-name-input:focus { outline: none; border-bottom-color: #d090df; box-shadow: 0 2px 8px rgba(180,100,200,0.3); }
+.anatemia-commands { display: grid; gap: 6px; margin-top: 6px; }
+.anatemia-commands-empty { font-size: 10px; color: var(--text-dim); font-style: italic; padding: 4px 0; }
 .energia-type-tag {
   font-family: var(--ff-head); font-size: 8px; letter-spacing: 2px; text-transform: uppercase;
   padding: 2px 8px; border: 1px solid rgba(60,100,180,0.5); color: #6090d0;

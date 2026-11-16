@@ -16,28 +16,27 @@ const TECNICAS = [
 
 const APTIDOES = [
   { value: 'fisico', label: 'Físico', short: 'FIS' },
-  { value: 'destreza', label: 'Destreza', short: 'DES' },
-  { value: 'mental', label: 'Mental', short: 'MEN' },
-  { value: 'presenca', label: 'Presença', short: 'PRE' },
-  { value: 'alma', label: 'Alma', short: 'ALM' }
+  { value: 'destreza', label: 'Reflexos', short: 'REF' },
+  { value: 'mental', label: 'Mente', short: 'MEN' },
+  { value: 'presenca', label: 'Presença', short: 'PRE' }
 ];
 
 const APTIDAO_BASE_TECNICA = {
   'Acrobacia': 'destreza', 'Adestramento': 'presenca', 'Analisar': 'mental',
   'Armas Brancas': 'fisico', 'Armas de Fogo': 'destreza', 'Arquearia': 'destreza',
   'Arremesso': 'fisico', 'Arte': 'presenca', 'Atletismo': 'fisico',
-  'Ciências': 'mental', 'Computação': 'mental', 'Encontrar': 'mental',
+  'Ciências': 'mental', 'Computação': 'mental', 'Encontrar': 'destreza',
   'Escutar': 'mental', 'Furtividade': 'destreza', 'Intimidar': 'presenca',
   'Intuição': 'mental', 'Lábia': 'presenca', 'Lembrar': 'mental',
   'Linguagem': 'mental', 'Lutar': 'fisico', 'Medicina': 'mental',
-  'Percepção': 'mental', 'Persuasão': 'presenca', 'Pilotagem': 'mental',
-  'Poder': 'alma', 'Religião': 'alma', 'Sobrevivência': 'mental',
+  'Percepção': 'destreza', 'Persuasão': 'presenca', 'Pilotagem': 'destreza',
+  'Poder': 'fisico', 'Religião': 'mental', 'Sobrevivência': 'mental',
   'Tecnologia': 'mental', 'Truques': 'destreza'
 };
 
 const APTIDAO_BASE_RESISTENCIA = {
   bloqueio: 'fisico', esquiva: 'destreza', revidar: '', constituicao: 'fisico',
-  emocional: 'mental', obscura: 'alma'
+  emocional: 'mental', obscura: 'mental'
 };
 
 let currentCharId = null;
@@ -68,7 +67,6 @@ function saveCharData(id, data) {
     entry.occ = data.ocupacao || '';
     entry.fisico = data.apt_fisico || 0;
     entry.mental = data.apt_mental || 0;
-    entry.alma = data.apt_alma || 0;
     saveCharList(list);
   }
 }
@@ -121,7 +119,6 @@ function renderIndex() {
     const occ = data.ocupacao || char.occ || '—';
     const fisico = data.apt_fisico !== undefined ? data.apt_fisico : '—';
     const mental = data.apt_mental !== undefined ? data.apt_mental : '—';
-    const alma = data.apt_alma !== undefined ? data.apt_alma : '—';
     const nome = data.personagem_nome || char.name || 'Sem nome';
     const isCreature = data.__sheetType === 'creature' || char.type === 'creature';
 
@@ -129,17 +126,13 @@ function renderIndex() {
       ? `<img class="card-avatar-img" src="${data.__avatar}" alt="${nome}">`
       : `<div class="card-avatar">${initial}</div>`;
 
-    const markedMD = Object.keys(data).filter(key => /^descontrole_\d+$/.test(key) && data[key] === true).length;
+    const markedFatigue = Object.keys(data).filter(key => /^descontrole_\d+$/.test(key) && data[key] === true).length;
     const survivorCarne = data.carne_atual !== undefined ? data.carne_atual : (data.carne_total ?? '—');
-    const survivorEnergia = data.energia_atual !== undefined ? data.energia_atual : (data.energia_total ?? '—');
     const creatureCarne = data.c_carne_atual !== undefined ? data.c_carne_atual : (data.c_carne_total ?? '—');
-    const creatureCorrompidos = data.c_corrompidos_atual !== undefined ? data.c_corrompidos_atual : (data.c_corrompidos_total ?? '—');
     const statLabel1 = isCreature ? 'ND' : 'Carne';
-    const statLabel2 = isCreature ? 'Carne' : 'MD Marcadas';
-    const statLabel3 = isCreature ? 'Corrompidos' : 'Energia';
+    const statLabel2 = isCreature ? 'Carne' : 'Fadiga';
     const statVal1 = isCreature ? (data.c_nd ?? '—') : survivorCarne;
-    const statVal2 = isCreature ? creatureCarne : markedMD;
-    const statVal3 = isCreature ? creatureCorrompidos : survivorEnergia;
+    const statVal2 = isCreature ? creatureCarne : markedFatigue;
 
     card.innerHTML = `
       <div class="card-header" style="cursor:pointer;">
@@ -153,7 +146,6 @@ function renderIndex() {
       <div class="card-stats" style="cursor:pointer;">
         <div class="card-stat"><div class="card-stat-val">${statVal1}</div><div class="card-stat-lbl">${statLabel1}</div></div>
         <div class="card-stat"><div class="card-stat-val">${statVal2}</div><div class="card-stat-lbl">${statLabel2}</div></div>
-        <div class="card-stat"><div class="card-stat-val">${statVal3}</div><div class="card-stat-lbl">${statLabel3}</div></div>
       </div>
       <div class="card-footer">
         <span class="card-btn-open">Acessar Ficha →</span>
@@ -217,12 +209,11 @@ function createNewChar() {
     TECNICAS.forEach((t, i) => { initData[`tec_${i}`] = TECNICAS_ZERO.has(t) ? 0 : 1; });
     initData.res_bloqueio = 1; initData.res_esquiva = 1; initData.res_revidar = 1;
     initData.res_constituicao = 1; initData.res_emocional = 1; initData.res_obscura = 1;
-    initData.extremos_atual = 0; initData.extremos_total = 30; initData.corrompidos_atual = 0;
+    initData.extremos_atual = 0; initData.extremos_total = 30;
     // Aptidões iniciam em 2
     initData.apt_fisico = 2; initData.apt_destreza = 2; initData.apt_mental = 2;
-    initData.apt_presenca = 2; initData.apt_alma = 2;
-    // Níveis mínimos
-    initData.nivel_alma = 1; initData.nivel_sobrevivente = 1;
+    initData.apt_presenca = 2;
+    initData.evolucao_atual = 0;
   } else {
     TECNICAS.forEach((t, i) => { initData[`c_tec_${i}`] = TECNICAS_ZERO.has(t) ? 0 : 1; });
     initData.c_res_bloqueio = 1; initData.c_res_esquiva = 1; initData.c_res_revidar = 1;
@@ -283,7 +274,7 @@ function buildDynamicElements() {
     d.dataset.slot = i;
     d.addEventListener('click', () => {
       d.classList.toggle('checked');
-      recalcCorrompidos();
+      recalcFadiga();
       schedSave();
     });
     diamondsRow.appendChild(d);
@@ -317,8 +308,6 @@ function buildDynamicElements() {
     });
   });
 
-  setupEssencias();
-
   buildRollableTechniques('c-tecnicas-body', 'c_');
   buildRollableResistances('c_');
 
@@ -349,7 +338,9 @@ function buildRollableTechniques(containerId, prefix) {
     const div = document.createElement('div');
     div.className = 'tec-item rollable-item';
     div.innerHTML = `
-      <div class="rollable-name"><label for="${prefix}tec_${idx}">${tec}</label><button type="button" class="roll-dice-btn" title="Rolar ${tec}" aria-label="Rolar ${tec}">⚄</button><select id="${prefix}tec_${idx}_aptidao" class="aptidao-select" data-default-value="${APTIDAO_BASE_TECNICA[tec]}" aria-label="Aptidão base de ${tec}">${aptidaoOptions(APTIDAO_BASE_TECNICA[tec])}</select></div>
+      <label for="${prefix}tec_${idx}">${tec}</label>
+      <button type="button" class="roll-dice-btn" title="Rolar ${tec}" aria-label="Rolar ${tec}">⚄</button>
+      <select id="${prefix}tec_${idx}_aptidao" class="aptidao-select" data-default-value="${APTIDAO_BASE_TECNICA[tec]}" aria-label="Aptidão base de ${tec}">${aptidaoOptions(APTIDAO_BASE_TECNICA[tec])}</select>
       <input type="number" id="${prefix}tec_${idx}" min="0" max="6">`;
     div.querySelector('.roll-dice-btn').addEventListener('click', () => rollTest(prefix, `${prefix}tec_${idx}`, `${prefix}tec_${idx}_aptidao`, tec));
     div.querySelector('.aptidao-select').addEventListener('change', schedSave);
@@ -368,7 +359,7 @@ function buildRollableResistances(prefix) {
     row.classList.add('rollable-item');
     row.dataset.rollableReady = 'true';
     label.insertAdjacentHTML('afterend', `<button type="button" class="roll-dice-btn" title="Rolar ${name}" aria-label="Rolar ${name}">⚄</button>`);
-    input.insertAdjacentHTML('afterend', `<select id="${selectId}" class="aptidao-select" data-default-value="${APTIDAO_BASE_RESISTENCIA[key]}" aria-label="Aptidão base de ${name}">${aptidaoOptions(APTIDAO_BASE_RESISTENCIA[key], key === 'revidar')}</select>`);
+    input.insertAdjacentHTML('beforebegin', `<select id="${selectId}" class="aptidao-select" data-default-value="${APTIDAO_BASE_RESISTENCIA[key]}" aria-label="Aptidão base de ${name}">${aptidaoOptions(APTIDAO_BASE_RESISTENCIA[key], key === 'revidar')}</select>`);
     row.querySelector('.roll-dice-btn').addEventListener('click', () => rollTest(prefix, input.id, selectId, name));
     row.querySelector('.aptidao-select').addEventListener('change', schedSave);
   });
@@ -496,7 +487,7 @@ function recalcCrit(aptId) {
 }
 
 function recalcAllCrits() {
-  ['apt_fisico','apt_destreza','apt_mental','apt_presenca','apt_alma'].forEach(recalcCrit);
+  ['apt_fisico','apt_destreza','apt_mental','apt_presenca'].forEach(recalcCrit);
 }
 
 function recalcCreatureCrit(aptId) {
@@ -510,31 +501,24 @@ function recalcCreatureCrit(aptId) {
 }
 
 function recalcCreature() {
-  ['c_apt_fisico','c_apt_destreza','c_apt_mental','c_apt_presenca','c_apt_alma'].forEach(recalcCreatureCrit);
+  ['c_apt_fisico','c_apt_destreza','c_apt_mental','c_apt_presenca'].forEach(recalcCreatureCrit);
   schedSave();
 }
 
 function recalcAll() {
   const fisico = parseInt(document.getElementById('apt_fisico').value) || 0;
-  const const_ = parseInt(document.getElementById('res_constituicao').value) || 0;
-  const alma = parseInt(document.getElementById('apt_alma').value) || 0;
+  const carne = fisico * 5;
 
-  const carne = 6 + fisico + const_;
-  const energia = 8 + alma;
-
-  document.getElementById('carne-formula').textContent = `6 + ${fisico} + ${const_} = ${carne}`;
-  document.getElementById('energia-formula').textContent = `8 + ${alma} = ${energia}`;
+  document.getElementById('carne-formula').textContent = `${fisico} × 5 = ${carne}`;
 
   const carneTotal = document.getElementById('carne_total');
-  const energiaTotal = document.getElementById('energia_total');
   if (!carneTotal.dataset.manualEdit) carneTotal.value = carne;
-  if (!energiaTotal.dataset.manualEdit) energiaTotal.value = energia;
 
   const invTotal = document.getElementById('inv_total');
   if (invTotal) invTotal.value = fisico * 3;
 
   recalcInvAtual();
-  recalcCorrompidos();
+  recalcFadiga();
   recalcAllCrits();
   schedSave();
 }
@@ -557,7 +541,7 @@ function getMaxMarcas() {
   return 4 + Math.max(0, mental - 2) + bonus;
 }
 
-function recalcCorrompidos() {
+function recalcFadiga() {
   const maxMarcas = getMaxMarcas();
   document.querySelectorAll('.diamond-check').forEach(d => {
     const slot = parseInt(d.dataset.slot);
@@ -570,14 +554,11 @@ function recalcCorrompidos() {
       d.classList.remove('checked');
     }
   });
-  const corrompidosMax = maxMarcas * 2;
-  document.getElementById('corrompidos_total').value = corrompidosMax;
-  document.getElementById('corrompidos-hint').textContent = `Máx. marcas: ${maxMarcas} × 2 = ${corrompidosMax}`;
   schedSave();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  ['carne_total', 'energia_total'].forEach(id => {
+  ['carne_total'].forEach(id => {
     document.getElementById(id).addEventListener('input', function() {
       this.dataset.manualEdit = '1';
     });
@@ -585,7 +566,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ════════════════════════════════════════════════════
-   AJUSTE RÁPIDO (+/-) — Carne, Energia e Corrompidos
+   AJUSTE RÁPIDO (+/-)
 ════════════════════════════════════════════════════ */
 function sanitizeAjusteInput(el) {
   // Permite apenas dígitos e os sinais + e -
@@ -655,10 +636,6 @@ function collectSheetData() {
     data[el.dataset.id] = el.classList.contains('checked');
   });
 
-  document.querySelectorAll('.essencia-dot').forEach(el => {
-    data[el.dataset.id] = el.classList.contains('checked');
-  });
-
   document.querySelectorAll('.check-label').forEach(el => {
     if (el.dataset.id) data[el.dataset.id] = el.classList.contains('checked');
   });
@@ -667,7 +644,7 @@ function collectSheetData() {
     data[el.dataset.id] = el.classList.contains('checked');
   });
 
-  ['carne_total','energia_total'].forEach(id => {
+  ['carne_total'].forEach(id => {
     const el = document.getElementById(id);
     if (el?.dataset.manualEdit) data['__manualEdit_' + id] = true;
   });
@@ -683,6 +660,7 @@ function collectSheetData() {
   data['__equips'] = collectEquips();
   data['__habsSurv'] = collectHabilidadesSurv();
   data['__energiasSurv'] = collectEnergiasSurv();
+  data['__anatemiasSurv'] = collectAnatemiasSurv();
   data['__poderesSurv'] = collectPoderesSurv();
   data['__rollHistory'] = rollHistory;
   data['__sheetType'] = currentSheetType;
@@ -699,12 +677,27 @@ function loadSheet(id) {
     el.value = el.tagName === 'SELECT' ? (el.dataset.defaultValue || '') : '';
     delete el.dataset.manualEdit;
   });
-  document.querySelectorAll('.diamond-check, .essencia-dot').forEach(el => el.classList.remove('checked'));
+  document.querySelectorAll('.diamond-check').forEach(el => el.classList.remove('checked'));
   document.querySelectorAll('.check-label').forEach(el => el.classList.remove('checked'));
   document.querySelectorAll('.trauma-toggle').forEach(el => el.classList.remove('checked'));
 
   document.querySelectorAll('#screen-sheet input[id], #screen-sheet textarea[id], #screen-sheet select[id]').forEach(el => {
     if (data[el.id] !== undefined) el.value = data[el.id];
+  });
+
+  // Atualiza fichas existentes que ainda armazenam as aptidões-base antigas.
+  const aptitudeMigrations = [
+    { technique: 'Encontrar', from: 'mental', to: 'destreza' },
+    { technique: 'Percepção', from: 'mental', to: 'destreza' },
+    { technique: 'Pilotagem', from: 'mental', to: 'destreza' },
+    { technique: 'Poder', from: 'mental', to: 'fisico' },
+  ];
+  aptitudeMigrations.forEach(({ technique, from, to }) => {
+    const index = TECNICAS.indexOf(technique);
+    ['', 'c_'].forEach(prefix => {
+      const field = document.getElementById(`${prefix}tec_${index}_aptidao`);
+      if (field && data[field.id] === from) field.value = to;
+    });
   });
 
   // Trava valores de fichas antigas que possam ter passado do limite (aptidões, técnicas, resistências)
@@ -722,9 +715,6 @@ function loadSheet(id) {
   document.querySelectorAll('.diamond-check').forEach(el => {
     if (data[el.dataset.id] === true) el.classList.add('checked');
   });
-  document.querySelectorAll('.essencia-dot').forEach(el => {
-    if (data[el.dataset.id] === true) el.classList.add('checked');
-  });
   document.querySelectorAll('.check-label').forEach(el => {
     if (el.dataset.id && data[el.dataset.id] === true) el.classList.add('checked');
   });
@@ -732,7 +722,7 @@ function loadSheet(id) {
     if (data[el.dataset.id] === true) el.classList.add('checked');
   });
 
-  ['carne_total','energia_total'].forEach(id => {
+  ['carne_total'].forEach(id => {
     if (data['__manualEdit_' + id]) {
       const el = document.getElementById(id);
       if (el) el.dataset.manualEdit = '1';
@@ -758,6 +748,7 @@ function loadSheet(id) {
   restoreEquips(data['__equips'] || []);
   restoreHabilidadesSurv(data['__habsSurv'] || []);
   restoreEnergiasSurv(data['__energiasSurv'] || []);
+  restoreAnatemiasSurv(data['__anatemiasSurv'] || []);
   restorePoderesSurv(data['__poderesSurv'] || []);
 
   currentSheetType = data['__sheetType'] || 'survivor';
@@ -776,28 +767,16 @@ function loadSheet(id) {
     const ext = document.getElementById('extremos_total');
     if (ext && !ext.value) ext.value = 30;
     // Aptidões iniciam em 2
-    ['apt_fisico','apt_destreza','apt_mental','apt_presenca','apt_alma'].forEach(id => {
+    ['apt_fisico','apt_destreza','apt_mental','apt_presenca'].forEach(id => {
       const el = document.getElementById(id);
       if (el && !el.value) el.value = 2;
     });
-    // Níveis mínimos = 1
-    const nAlma = document.getElementById('nivel_alma');
-    if (nAlma && (!nAlma.value || nAlma.value == 0)) nAlma.value = 1;
-    const nSobr = document.getElementById('nivel_sobrevivente');
-    if (nSobr && (!nSobr.value || nSobr.value == 0)) nSobr.value = 1;
   }
 
   recalcAll();
   recalcAllCrits();
   recalcCreature();
-  updateXpTotal();
-
-  // Enforce minimum values on loaded data
-  ['nivel_alma', 'nivel_sobrevivente'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el && (el.value === '' || parseInt(el.value) < 1)) el.value = 1;
-  });
-  ['apt_fisico','apt_destreza','apt_mental','apt_presenca','apt_alma'].forEach(id => {
+  ['apt_fisico','apt_destreza','apt_mental','apt_presenca'].forEach(id => {
     const el = document.getElementById(id);
     if (el && (el.value === '' || parseInt(el.value) < 1)) el.value = 1;
   });
@@ -826,97 +805,12 @@ function schedSave() {
 function autoSave() { schedSave(); }
 
 /* ════════════════════════════════════════════════════
-   SISTEMA DE NÍVEL DE ALMA
+   PONTOS DE EVOLUÇÃO
 ════════════════════════════════════════════════════ */
-function onNivelAlmaChange() {
-  const el = document.getElementById('nivel_alma');
-  if (!el) return;
-  let v = parseInt(el.value, 10);
-  if (isNaN(v) || v < 1) v = 1;
-  if (v > 10) v = 10;
-  el.value = v;
-  // Desmarca todas as essências
-  document.querySelectorAll('.essencia-dot').forEach(dot => dot.classList.remove('checked'));
-  schedSave();
-}
 
 /* ════════════════════════════════════════════════════
-   SISTEMA DE NÍVEL DE SOBREVIVENTE / XP
+
 ════════════════════════════════════════════════════ */
-function calcXpParaProxNivel(nivelAtual) {
-  return nivelAtual * 10;
-}
-
-function updateXpTotal() {
-  const nivelEl = document.getElementById('nivel_sobrevivente');
-  const xpTotalEl = document.getElementById('xp_total');
-  if (!nivelEl || !xpTotalEl) return;
-  const nivel = parseInt(nivelEl.value, 10) || 0;
-  xpTotalEl.value = calcXpParaProxNivel(nivel);
-}
-
-function onNivelSobreviventeChange() {
-  const el = document.getElementById('nivel_sobrevivente');
-  if (!el) return;
-  let v = parseInt(el.value, 10);
-  if (isNaN(v) || v < 1) v = 1;
-  if (v > 10) v = 10;
-  el.value = v;
-  // Zera XP atual ao mudar nível manualmente
-  const xpAtualEl = document.getElementById('xp_atual');
-  if (xpAtualEl) xpAtualEl.value = 0;
-  updateXpTotal();
-  schedSave();
-}
-
-function onXpAtualChange() {
-  const nivelEl = document.getElementById('nivel_sobrevivente');
-  const xpAtualEl = document.getElementById('xp_atual');
-  const xpTotalEl = document.getElementById('xp_total');
-  if (!nivelEl || !xpAtualEl || !xpTotalEl) return;
-
-  let nivel = parseInt(nivelEl.value, 10) || 0;
-  const xpNecessario = calcXpParaProxNivel(nivel);
-  let xpAtual = parseInt(xpAtualEl.value, 10);
-  if (isNaN(xpAtual) || xpAtual < 0) { xpAtual = 0; xpAtualEl.value = 0; }
-
-  // Limita ao máximo necessário
-  if (xpAtual > xpNecessario) { xpAtual = xpNecessario; xpAtualEl.value = xpAtual; }
-
-  // Se atingiu o total, sobe de nível
-  if (xpAtual >= xpNecessario) {
-    nivel = Math.min(nivel + 1, 10);
-    nivelEl.value = nivel;
-    xpAtualEl.value = 0;
-    updateXpTotal();
-    showToast('Nível de Sobrevivente aumentou para ' + nivel + '!');
-  }
-  schedSave();
-}
-
-/* ════════════════════════════════════════════════════
-   ESSÊNCIAS DE ALMA — auto-level ao marcar 3
-════════════════════════════════════════════════════ */
-function setupEssencias() {
-  document.querySelectorAll('.essencia-dot').forEach(dot => {
-    dot.addEventListener('click', function() {
-      this.classList.toggle('checked');
-      const checked = document.querySelectorAll('.essencia-dot.checked').length;
-      if (checked >= 3) {
-        // Desmarca todas e sobe nível de alma
-        document.querySelectorAll('.essencia-dot').forEach(d => d.classList.remove('checked'));
-        const nivelEl = document.getElementById('nivel_alma');
-        if (nivelEl) {
-          let nivel = parseInt(nivelEl.value, 10) || 0;
-          nivel = Math.min(nivel + 1, 10);
-          nivelEl.value = nivel;
-          showToast('Nível de Alma aumentou para ' + nivel + '!');
-        }
-      }
-      schedSave();
-    });
-  });
-}
 
 document.getElementById('screen-sheet').addEventListener('blur', e => {
   const el = e.target;
@@ -927,10 +821,8 @@ document.getElementById('screen-sheet').addEventListener('blur', e => {
     el.value = isNaN(minVal) ? 0 : minVal;
     // Trigger recalc if needed
     const id = el.id;
-    if (['apt_fisico','res_constituicao','apt_alma'].includes(id)) recalcAll();
-    else if (['apt_destreza','apt_mental','apt_presenca'].includes(id)) { recalcCrit(id); if (id === 'apt_mental') recalcCorrompidos(); }
-    else if (['nivel_alma'].includes(id)) onNivelAlmaChange();
-    else if (['nivel_sobrevivente'].includes(id)) onNivelSobreviventeChange();
+    if (['apt_fisico','res_constituicao'].includes(id)) recalcAll();
+    else if (['apt_destreza','apt_mental','apt_presenca'].includes(id)) { recalcCrit(id); if (id === 'apt_mental') recalcFadiga(); }
     schedSave();
   }
 }, true); // capture phase so we catch it before it bubbles
@@ -954,13 +846,12 @@ document.getElementById('screen-sheet').addEventListener('input', e => {
     if (['apt_fisico','res_constituicao'].includes(id)) recalcAll();
     else if (['apt_destreza','apt_mental','apt_presenca'].includes(id)) {
       recalcCrit(id);
-      if (id === 'apt_mental') recalcCorrompidos();
+      if (id === 'apt_mental') recalcFadiga();
     }
-    else if (id === 'apt_alma') recalcAll();
-    else if (['c_apt_fisico','c_apt_destreza','c_apt_mental','c_apt_presenca','c_apt_alma'].includes(id)) {
+    else if (['c_apt_fisico','c_apt_destreza','c_apt_mental','c_apt_presenca'].includes(id)) {
       recalcCreatureCrit(id);
     }
-    else if (id === 'descontrole_bonus_manual') recalcCorrompidos();
+    else if (id === 'descontrole_bonus_manual') recalcFadiga();
     else schedSave();
   }
 });
@@ -1260,7 +1151,7 @@ let acaoCounter = 0;
 ════════════════════════════════════════════════════ */
 function headerToggleCollapse(event) {
   if (event.target.closest('input, select, textarea, button')) return;
-  const card = event.currentTarget.closest('.equip-card, .hab-surv-card, .energia-surv-card');
+  const card = event.currentTarget.closest('.equip-card, .hab-surv-card, .energia-surv-card, .anatemia-surv-card');
   if (card) card.classList.toggle('card-collapsed');
 }
 
@@ -1474,15 +1365,9 @@ function addEnergiaSurv(entry) {
           <option value="4ª Capacidade"${entry?.cap==='4ª Capacidade'?' selected':''}>4ª Capacidade</option>
         </select>
       </div>
-      <div class="energia-efeitos-grid" style="margin-top:6px;">
-        <div>
-          <div class="energia-efeito-label">Efeito</div>
-          <textarea class="acao-field-input" id="en_surv_efeito_${id}" style="min-height:70px;width:100%;" placeholder="Descreva o efeito...">${entry?.efeito||''}</textarea>
-        </div>
-        <div>
-          <div class="energia-efeito-label corrupto">Efeito Corrompido</div>
-          <textarea class="acao-field-input" id="en_surv_corrupto_${id}" style="min-height:70px;width:100%;border-color:rgba(140,60,160,0.3);" placeholder="Efeito ao usar corrompido...">${entry?.corrupto||''}</textarea>
-        </div>
+      <div style="margin-top:6px;">
+        <div class="energia-efeito-label">Efeito</div>
+        <textarea class="acao-field-input" id="en_surv_efeito_${id}" style="min-height:70px;width:100%;" placeholder="Descreva o efeito...">${entry?.efeito||''}</textarea>
       </div>
     </div>`;
 
@@ -1507,7 +1392,6 @@ function collectEnergiasSurv() {
       custo: document.getElementById(`en_surv_custo_${id}`)?.value || '',
       cap: document.getElementById(`en_surv_cap_${id}`)?.value || '',
       efeito: document.getElementById(`en_surv_efeito_${id}`)?.value || '',
-      corrupto: document.getElementById(`en_surv_corrupto_${id}`)?.value || '',
     });
   });
   return items;
@@ -1522,6 +1406,106 @@ function restoreEnergiasSurv(items) {
   items.forEach(entry => {
     energiaSurvCounter = Math.max(energiaSurvCounter, parseInt(entry.id) || 0);
     addEnergiaSurv(entry);
+  });
+}
+
+/* ════════════════════════════════════════════════════
+   ANATEMIAS DO SOBREVIVENTE (CARDS)
+════════════════════════════════════════════════════ */
+let anatemiaSurvCounter = 0;
+
+function anatemiaCapacityOptions(selected) {
+  return `<option value="">—</option>
+    <option value="1"${selected === '1' ? ' selected' : ''}>1ª Capacidade</option>
+    <option value="2"${selected === '2' ? ' selected' : ''}>2ª Capacidade</option>
+    <option value="3"${selected === '3' ? ' selected' : ''}>3ª Capacidade</option>
+    <option value="4"${selected === '4' ? ' selected' : ''}>4ª Capacidade</option>`;
+}
+
+function anatemiaCommandsMarkup(id, capacity, commands = []) {
+  const total = Math.max(0, Math.min(4, parseInt(capacity, 10) || 0));
+  if (!total) return '<div class="anatemia-commands-empty">Selecione a capacidade para adicionar os comandos.</div>';
+  return Array.from({ length: total }, (_, index) => `
+    <div class="field-group anatemia-command-field">
+      <label for="an_surv_comando_${id}_${index}">Comando ${index + 1}</label>
+      <input type="text" id="an_surv_comando_${id}_${index}" placeholder="Descreva o comando..." value="${commands[index] || ''}">
+    </div>`).join('');
+}
+
+function updateAnatemiaCommands(id) {
+  const card = document.querySelector(`[data-anatemia-surv-id="${id}"]`);
+  if (!card) return;
+  const oldCommands = [...card.querySelectorAll('[id^="an_surv_comando_"]')].map(el => el.value);
+  const capacity = document.getElementById(`an_surv_cap_${id}`)?.value || '';
+  const container = card.querySelector('.anatemia-commands');
+  container.innerHTML = anatemiaCommandsMarkup(id, capacity, oldCommands);
+  container.querySelectorAll('input').forEach(el => el.addEventListener('input', schedSave));
+  schedSave();
+}
+
+function addAnatemiaSurv(entry) {
+  const id = entry ? entry.id : ++anatemiaSurvCounter;
+  if (!entry) anatemiaSurvCounter = Math.max(anatemiaSurvCounter, id);
+  const list = document.getElementById('anatemias-surv-list');
+  const capacity = String(entry?.capacidade || entry?.cap || '');
+  const card = document.createElement('div');
+  card.className = 'anatemia-surv-card';
+  card.dataset.anatemiaSurvId = id;
+  card.innerHTML = `
+    <div class="acao-card-header" onclick="headerToggleCollapse(event)">
+      <span class="card-toggle-icon">⌄</span>
+      <span class="anatemia-type-tag">Anatemia</span>
+      <input class="anatemia-name-input" type="text" id="an_surv_nome_${id}" placeholder="Nome da anatemia..." value="${entry?.nome || ''}">
+      <button class="acao-remove-btn" onclick="removeAnatemiaSurv(${id})">✕</button>
+    </div>
+    <div class="acao-fields">
+      <div class="acao-field-row">
+        <span class="acao-field-label">Custo</span>
+        <input class="acao-field-input" type="text" id="an_surv_custo_${id}" placeholder="Ex: 1 PE / 1 Ação" value="${entry?.custo || ''}">
+      </div>
+      <div class="acao-field-row">
+        <span class="acao-field-label">Capacidade</span>
+        <select class="energia-cap-select" id="an_surv_cap_${id}" onchange="updateAnatemiaCommands(${id})">${anatemiaCapacityOptions(capacity)}</select>
+      </div>
+      <div class="anatemia-commands">${anatemiaCommandsMarkup(id, capacity, entry?.comandos || [])}</div>
+      <div class="acao-field-row" style="align-items:flex-start;">
+        <span class="acao-field-label" style="padding-top:3px;">Efeitos</span>
+        <textarea class="acao-field-input" id="an_surv_efeitos_${id}" style="min-height:70px;" placeholder="Descreva os efeitos...">${entry?.efeitos || entry?.efeito || ''}</textarea>
+      </div>
+    </div>`;
+  list.appendChild(card);
+  card.querySelectorAll('input, textarea').forEach(el => el.addEventListener('input', schedSave));
+  card.querySelector('select').addEventListener('change', schedSave);
+  if (!entry) { card.querySelector('.anatemia-name-input').focus(); schedSave(); }
+}
+
+function removeAnatemiaSurv(id) {
+  const card = document.querySelector(`[data-anatemia-surv-id="${id}"]`);
+  if (card) { card.remove(); schedSave(); }
+}
+
+function collectAnatemiasSurv() {
+  return [...document.querySelectorAll('.anatemia-surv-card')].map(card => {
+    const id = card.dataset.anatemiaSurvId;
+    return {
+      id,
+      nome: document.getElementById(`an_surv_nome_${id}`)?.value || '',
+      custo: document.getElementById(`an_surv_custo_${id}`)?.value || '',
+      capacidade: document.getElementById(`an_surv_cap_${id}`)?.value || '',
+      comandos: [...card.querySelectorAll('[id^="an_surv_comando_"]')].map(el => el.value),
+      efeitos: document.getElementById(`an_surv_efeitos_${id}`)?.value || '',
+    };
+  });
+}
+
+function restoreAnatemiasSurv(items) {
+  const list = document.getElementById('anatemias-surv-list');
+  if (!list) return;
+  list.innerHTML = '';
+  anatemiaSurvCounter = 0;
+  (items || []).forEach(entry => {
+    anatemiaSurvCounter = Math.max(anatemiaSurvCounter, parseInt(entry.id, 10) || 0);
+    addAnatemiaSurv(entry);
   });
 }
 
@@ -1722,7 +1706,7 @@ function applySheetType(type) {
   document.getElementById('sheet-tab-nav').style.display = isSurvivor ? '' : 'none';
   document.getElementById('creature-tab-nav').style.display = isSurvivor ? 'none' : '';
 
-  ['tab-0','tab-1','tab-2'].forEach(id => {
+  ['tab-0','tab-1','tab-2','tab-3'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = isSurvivor ? '' : 'none';
   });
