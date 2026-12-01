@@ -2464,7 +2464,7 @@ deleteChar = function(id, e) {
 ════════════════════════════════════════════════════ */
 (function initPWA() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=12').then(reg => {
       reg.onupdatefound = () => {
         const w = reg.installing;
         if (w) w.onstatechange = () => {
@@ -2472,6 +2472,17 @@ deleteChar = function(id, e) {
             w.postMessage({ type: 'SKIP_WAITING' });
         };
       };
+
+      // Quando um deploy troca o service worker, recarrega uma vez para pegar
+      // o index.html/script.js novos (isso evita ficar preso no cache antigo).
+      let hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController) { hadController = true; return; } // primeira instalação
+        if (sessionStorage.getItem('honorda_sw_reloaded')) return;
+        sessionStorage.setItem('honorda_sw_reloaded', '1');
+        window.location.reload();
+      });
+
       console.log('[SW] Registrado com sucesso:', reg.scope);
     }).catch(e => console.warn('[SW] Registro falhou:', e));
   }

@@ -1,15 +1,19 @@
-const CACHE_NAME = 'honorda-rpg-v11';
+const CACHE_NAME = 'honorda-rpg-v12';
 
-// Arquivos essenciais para funcionar offline
-const ASSETS_TO_CACHE = [
+// Arquivos do app (precisam sempre vir da rede quando houver conexão,
+// para que um deploy no GitHub não fique preso no cache antigo).
+const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './script.js',
-  './manifest.json',
+  './manifest.json'
+];
+
+// Fontes locais (fallback offline) e ícones — esses podem vir do cache.
+const OFFLINE_ASSETS = [
   './hunurda192.png',
   './hunurda512.png',
-  // Fontes locais — evita a fonte cursiva fallback quando offline
   './fonts/cinzel-latin-ext.woff2',
   './fonts/cinzel-latin.woff2',
   './fonts/cinzel-decorative-400-latin-ext.woff2',
@@ -24,67 +28,89 @@ const ASSETS_TO_CACHE = [
   './fonts/special-elite-latin.woff2'
 ];
 
-// Instalação do Service Worker e cacheamento inicial
+const ASSETS_TO_CACHE = [...APP_SHELL, ...OFFLINE_ASSETS];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Fazendo cache dos arquivos...');
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
+      .then(() => self.skipWaiting())
   );
-  // Não forçamos o skipWaiting aqui para evitar quebrar a página que já está aberta,
-  // isso é controlado pelo seu HTML.
 });
 
-// Ativação e limpeza de caches antigos
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('[SW] Apagando cache antigo:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Escuta a mensagem enviada pelo HTML para atualizar a versão imediatamente
+// Mensagem antiga mantida por compatibilidade.
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
-// Estratégia de Fetch (Cache First com Stale-While-Revalidate para recursos estáticos)
+function isAppShell(request, url) {
+  if (url.origin !== self.location.origin) return false;
+  if (request.mode === 'navigate') return true;
+  return /\/(index\.html|styles\.css|script\.js|manifest\.json)$/.test(url.pathname) ||
+         url.pathname === '/' || url.pathname.endsWith('/');
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    // cache: 'reload' ignora o cache HTTP do navegador e busca a versão publicada.
+    const response = await fetch(request, { cache: 'reload' });
+    if (response && response.status === 200 && response.type === 'basic') {
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request) || await cache.match('./index.html');
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  try {
+    const response = await fetch(request);
+    if (response && response.status === 200 && response.type === 'basic') {
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch (error) {
+    if (request.mode === 'navigate') {
+      const fallback = await cache.match('./index.html');
+      if (fallback) return fallback;
+    }
+    throw error;
+  }
+}
+
 self.addEventListener('fetch', (event) => {
-  // Ignora requisições para a API do GitHub (não queremos colocar o Gist Sync em cache)
-  if (event.request.url.includes('api.github.com')) {
-    return; // Deixa o navegador lidar normalmente pela rede
+  const url = new URL(event.request.url);
+
+  // Nada de cache de API/sync.
+  if (url.hostname === 'api.github.com' || url.hostname.endsWith('githubusercontent.com')) return;
+
+  // Google Fonts é deixado para o navegador: online ele carrega a fonte original;
+  // offline o CSS local (com outros nomes de família) entra como fallback.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') return;
+
+  if (isAppShell(event.request, url)) {
+    event.respondWith(networkFirst(event.request));
+    return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      // Faz a busca na rede em segundo plano para manter o cache atualizado
-      const fetchPromise = fetch(event.request).then((networkResponse) => {
-        // Se a resposta for válida, atualiza o cache
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
-        }
-        return networkResponse;
-      }).catch(() => {
-        // Ignora erros de rede se estiver offline
-      });
-
-      // Retorna o que estiver no cache imediatamente. Se não houver, espera a rede.
-      return cachedResponse || fetchPromise;
-    })
-  );
+  event.respondWith(cacheFirst(event.request));
 });

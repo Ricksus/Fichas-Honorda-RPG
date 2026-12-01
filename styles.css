@@ -1,11 +1,12 @@
 @charset "UTF-8";
 
 /* ══════════════════════════════════════════════════
-   FONTES LOCAIS (Google Fonts — SIL Open Font License)
-   Hospedadas junto do app para não trocarem quando offline.
+   FONTES LOCAIS — USADAS SOMENTE COMO FALLBACK OFFLINE
+   Online continua usando o Google Fonts original (link no index.html).
+   As copias locais tem outros nomes para nao alterar a fonte online.
 ══════════════════════════════════════════════════ */
 @font-face {
-  font-family: 'Cinzel';
+  font-family: 'Cinzel Offline';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -13,7 +14,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Cinzel';
+  font-family: 'Cinzel Offline';
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -22,7 +23,7 @@
 }
 
 @font-face {
-  font-family: 'Cinzel Decorative';
+  font-family: 'Cinzel Decorative Offline';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -30,7 +31,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Cinzel Decorative';
+  font-family: 'Cinzel Decorative Offline';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -38,7 +39,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Cinzel Decorative';
+  font-family: 'Cinzel Decorative Offline';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -46,7 +47,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Cinzel Decorative';
+  font-family: 'Cinzel Decorative Offline';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -54,7 +55,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Cinzel Decorative';
+  font-family: 'Cinzel Decorative Offline';
   font-style: normal;
   font-weight: 900;
   font-display: swap;
@@ -62,7 +63,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Cinzel Decorative';
+  font-family: 'Cinzel Decorative Offline';
   font-style: normal;
   font-weight: 900;
   font-display: swap;
@@ -71,7 +72,7 @@
 }
 
 @font-face {
-  font-family: 'IM Fell English';
+  font-family: 'IM Fell English Offline';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -79,7 +80,7 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'IM Fell English';
+  font-family: 'IM Fell English Offline';
   font-style: italic;
   font-weight: 400;
   font-display: swap;
@@ -88,7 +89,7 @@
 }
 
 @font-face {
-  font-family: 'Special Elite';
+  font-family: 'Special Elite Offline';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -96,7 +97,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Special Elite';
+  font-family: 'Special Elite Offline';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -123,10 +124,11 @@
   --text-bright:  #cec6b6;
   --line:         rgba(110,60,40,0.3);
   --input-bg:     rgba(255,255,255,0.025);
-  --ff-title:     'Cinzel Decorative', serif;
-  --ff-head:      'Cinzel', serif;
-  --ff-body:      'Special Elite', cursive;
-  --ff-italic:    'IM Fell English', serif;
+  /* Online usa exatamente o Google Fonts de sempre; offline cai para as copias locais. */
+  --ff-title:     'Cinzel Decorative', 'Cinzel Decorative Offline', serif;
+  --ff-head:      'Cinzel', 'Cinzel Offline', serif;
+  --ff-body:      'Special Elite', 'Special Elite Offline', cursive;
+  --ff-italic:    'IM Fell English', 'IM Fell English Offline', serif;
   --accent-blue:  rgba(40,70,140,0.25);
   --accent-red:   rgba(140,20,20,0.2);
 }
