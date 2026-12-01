@@ -1,4 +1,4 @@
-const CACHE_NAME = 'honorda-rpg-v10';
+const CACHE_NAME = 'honorda-rpg-v11';
 
 // Arquivos essenciais para funcionar offline
 const ASSETS_TO_CACHE = [
@@ -6,10 +6,22 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './styles.css',
   './script.js',
-  './manifest.json'
-  // Adicione aqui as imagens de ícone quando as criar:
-  // './icon-192.png',
-  // './icon-512.png'
+  './manifest.json',
+  './hunurda192.png',
+  './hunurda512.png',
+  // Fontes locais — evita a fonte cursiva fallback quando offline
+  './fonts/cinzel-latin-ext.woff2',
+  './fonts/cinzel-latin.woff2',
+  './fonts/cinzel-decorative-400-latin-ext.woff2',
+  './fonts/cinzel-decorative-400-latin.woff2',
+  './fonts/cinzel-decorative-700-latin-ext.woff2',
+  './fonts/cinzel-decorative-700-latin.woff2',
+  './fonts/cinzel-decorative-900-latin-ext.woff2',
+  './fonts/cinzel-decorative-900-latin.woff2',
+  './fonts/im-fell-english-regular-latin.woff2',
+  './fonts/im-fell-english-italic-latin.woff2',
+  './fonts/special-elite-latin-ext.woff2',
+  './fonts/special-elite-latin.woff2'
 ];
 
 // Instalação do Service Worker e cacheamento inicial

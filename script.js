@@ -34,6 +34,8 @@ const APTIDAO_BASE_TECNICA = {
   'Tecnologia': 'mental', 'Truques': 'destreza'
 };
 
+const ATLETISMO_TEC_INDEX = TECNICAS.indexOf('Atletismo');
+
 const APTIDAO_BASE_RESISTENCIA = {
   bloqueio: 'fisico', esquiva: 'destreza', revidar: '', constituicao: 'fisico',
   emocional: 'mental', obscura: 'mental'
@@ -520,8 +522,69 @@ function recalcAll() {
   recalcInvAtual();
   recalcFadiga();
   recalcAllCrits();
+  recalcDeslocamento();
   schedSave();
 }
+
+function recalcDeslocamento() {
+  const cubosEl = document.getElementById('deslocamento_cubos');
+  const metrosEl = document.getElementById('deslocamento_metros');
+  const formulaEl = document.getElementById('deslocamento-formula');
+  if (!cubosEl || !metrosEl || !formulaEl) return;
+
+  const atletismo = parseInt(document.getElementById(`tec_${ATLETISMO_TEC_INDEX}`)?.value, 10) || 0;
+  const cubos = 2 + atletismo;
+  const metros = cubos * 1.5;
+
+  cubosEl.textContent = cubos;
+  metrosEl.textContent = metros.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  formulaEl.textContent = `2 + ${atletismo} de Atletismo = ${cubos} cubos × 1,5m`;
+  schedSave();
+}
+
+// PC: embaixo das 4 aptidões. Celular: abaixo de Ocupação / Impregnação.
+const deslocamentoBreakpoint = window.matchMedia
+  ? window.matchMedia('(max-width: 900px)')
+  : { matches: false };
+
+function deslocamentoShouldBeMobile() {
+  // Usa o layout real da grade, não só a largura da janela (zoom/orientação).
+  const grid = document.querySelector('#tab-0 .main-grid');
+  if (grid) {
+    const columns = getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).filter(Boolean);
+    if (columns.length === 1) return true;
+    if (columns.length > 1) return false;
+  }
+  return deslocamentoBreakpoint.matches || window.innerWidth <= 900;
+}
+
+function positionDeslocamentoBox() {
+  const box = document.getElementById('deslocamento-box');
+  if (!box) return;
+
+  const aptCol = document.getElementById('aptidoes-col');
+  const centerCol = document.getElementById('center-col');
+
+  if (deslocamentoShouldBeMobile()) {
+    const occRow = centerCol?.querySelector('.occ-row');
+    if (occRow && box.parentElement !== centerCol) occRow.after(box);
+  } else {
+    const aptItems = aptCol?.querySelectorAll('.apt-item');
+    const lastApt = aptItems?.[aptItems.length - 1];
+    if (lastApt && box.parentElement !== aptCol) lastApt.after(box);
+  }
+}
+
+if (typeof deslocamentoBreakpoint.addEventListener === 'function') {
+  deslocamentoBreakpoint.addEventListener('change', positionDeslocamentoBox);
+} else if (typeof deslocamentoBreakpoint.addListener === 'function') {
+  deslocamentoBreakpoint.addListener(positionDeslocamentoBox);
+}
+window.addEventListener('resize', positionDeslocamentoBox);
+window.addEventListener('orientationchange', positionDeslocamentoBox);
+window.addEventListener('pageshow', positionDeslocamentoBox);
+document.addEventListener('DOMContentLoaded', positionDeslocamentoBox);
+if (document.readyState !== 'loading') positionDeslocamentoBox();
 
 function recalcInvAtual() {
   let total = 0;
@@ -662,6 +725,8 @@ function collectSheetData() {
   data['__energiasSurv'] = collectEnergiasSurv();
   data['__anatemiasSurv'] = collectAnatemiasSurv();
   data['__poderesSurv'] = collectPoderesSurv();
+  data['__afeicoes'] = collectAfeicoes();
+  data['__eventosAfeicao'] = collectEventosAfeicao();
   data['__rollHistory'] = rollHistory;
   data['__sheetType'] = currentSheetType;
 
@@ -751,6 +816,15 @@ function loadSheet(id) {
   restoreAnatemiasSurv(data['__anatemiasSurv'] || []);
   restorePoderesSurv(data['__poderesSurv'] || []);
 
+  // Migra o antigo campo de texto de afeições para o novo formato de cards.
+  const afeicoesSalvas = data['__afeicoes'];
+  if ((!afeicoesSalvas || !afeicoesSalvas.length) && data['txt_afeicoes']) {
+    restoreAfeicoes([{ id: 1, nome: '', percentual: '', detalhes: data['txt_afeicoes'] }]);
+  } else {
+    restoreAfeicoes(afeicoesSalvas || []);
+  }
+  restoreEventosAfeicao(data['__eventosAfeicao'] || []);
+
   currentSheetType = data['__sheetType'] || 'survivor';
   applySheetType(currentSheetType);
 
@@ -823,6 +897,7 @@ document.getElementById('screen-sheet').addEventListener('blur', e => {
     const id = el.id;
     if (['apt_fisico','res_constituicao'].includes(id)) recalcAll();
     else if (['apt_destreza','apt_mental','apt_presenca'].includes(id)) { recalcCrit(id); if (id === 'apt_mental') recalcFadiga(); }
+    else if (id === `tec_${ATLETISMO_TEC_INDEX}`) recalcDeslocamento();
     schedSave();
   }
 }, true); // capture phase so we catch it before it bubbles
@@ -852,6 +927,7 @@ document.getElementById('screen-sheet').addEventListener('input', e => {
       recalcCreatureCrit(id);
     }
     else if (id === 'descontrole_bonus_manual') recalcFadiga();
+    else if (id === `tec_${ATLETISMO_TEC_INDEX}`) recalcDeslocamento();
     else schedSave();
   }
 });
@@ -1151,7 +1227,7 @@ let acaoCounter = 0;
 ════════════════════════════════════════════════════ */
 function headerToggleCollapse(event) {
   if (event.target.closest('input, select, textarea, button')) return;
-  const card = event.currentTarget.closest('.equip-card, .hab-surv-card, .energia-surv-card, .anatemia-surv-card');
+  const card = event.currentTarget.closest('.equip-card, .hab-surv-card, .energia-surv-card, .anatemia-surv-card, .afeicao-card, .evento-afeicao-card');
   if (card) card.classList.toggle('card-collapsed');
 }
 
@@ -1573,6 +1649,121 @@ function restorePoderesSurv(items) {
   items.forEach(entry => {
     poderSurvCounter = Math.max(poderSurvCounter, parseInt(entry.id) || 0);
     addPoderSurv(entry);
+  });
+}
+
+/* ════════════════════════════════════════════════════
+   AFEIÇÕES E EVENTOS DE AFEIÇÃO (CARDS)
+════════════════════════════════════════════════════ */
+let afeicaoCounter = 0;
+
+function addAfeicao(entry) {
+  const list = document.getElementById('afeicoes-list');
+  if (!list) return;
+  const id = entry ? entry.id : ++afeicaoCounter;
+  if (!entry) afeicaoCounter = Math.max(afeicaoCounter, id);
+  const card = document.createElement('div');
+  card.className = 'afeicao-card';
+  card.dataset.afeicaoId = id;
+  card.dataset.detalhes = entry?.detalhes || '';
+  card.title = card.dataset.detalhes;
+
+  card.innerHTML = `
+    <div class="afeicao-row">
+      <input class="afeicao-nome-input" type="text" id="afe_nome_${id}" placeholder="Nome da pessoa..." value="${entry?.nome || ''}">
+      <span class="afeicao-percent-wrap">
+        <input class="afeicao-percent-input" type="number" id="afe_percentual_${id}" min="0" max="100" step="1" placeholder="0" value="${entry?.percentual || ''}">
+        <span class="afeicao-percent-suffix">%</span>
+      </span>
+      <button class="acao-remove-btn" onclick="removeAfeicao(${id})">✕</button>
+    </div>`;
+
+  list.appendChild(card);
+  card.querySelectorAll('input').forEach(el => el.addEventListener('input', schedSave));
+  if (!entry) { card.querySelector('.afeicao-nome-input').focus(); schedSave(); }
+}
+
+function removeAfeicao(id) {
+  const card = document.querySelector(`[data-afeicao-id="${id}"]`);
+  if (card) { card.remove(); schedSave(); }
+}
+
+function collectAfeicoes() {
+  return [...document.querySelectorAll('.afeicao-card')].map(card => {
+    const id = card.dataset.afeicaoId;
+    return {
+      id,
+      nome: document.getElementById(`afe_nome_${id}`)?.value || '',
+      percentual: document.getElementById(`afe_percentual_${id}`)?.value || '',
+      detalhes: card.dataset.detalhes || '',
+    };
+  });
+}
+
+function restoreAfeicoes(items) {
+  const list = document.getElementById('afeicoes-list');
+  if (!list) return;
+  list.innerHTML = '';
+  afeicaoCounter = 0;
+  (items || []).forEach(entry => {
+    afeicaoCounter = Math.max(afeicaoCounter, parseInt(entry.id, 10) || 0);
+    addAfeicao(entry);
+  });
+}
+
+let eventoAfeicaoCounter = 0;
+
+function addEventoAfeicao(entry) {
+  const list = document.getElementById('eventos-afeicao-list');
+  if (!list) return;
+  const id = entry ? entry.id : ++eventoAfeicaoCounter;
+  if (!entry) eventoAfeicaoCounter = Math.max(eventoAfeicaoCounter, id);
+  const card = document.createElement('div');
+  card.className = 'evento-afeicao-card';
+  card.dataset.eventoAfeicaoId = id;
+  card.dataset.dialogo = entry?.dialogo || '';
+  card.title = card.dataset.dialogo;
+
+  card.innerHTML = `
+    <div class="afeicao-row">
+      <input class="afeicao-nome-input" type="text" id="evt_afe_nome_${id}" placeholder="Descrição do Evento..." value="${entry?.nome || ''}">
+      <span class="afeicao-percent-wrap">
+        <input class="afeicao-percent-input" type="number" id="evt_afe_percentual_${id}" min="0" max="100" step="1" placeholder="0" value="${entry?.percentual || ''}">
+        <span class="afeicao-percent-suffix">%</span>
+      </span>
+      <button class="acao-remove-btn" onclick="removeEventoAfeicao(${id})">✕</button>
+    </div>`;
+
+  list.appendChild(card);
+  card.querySelectorAll('input').forEach(el => el.addEventListener('input', schedSave));
+  if (!entry) { card.querySelector('.afeicao-nome-input').focus(); schedSave(); }
+}
+
+function removeEventoAfeicao(id) {
+  const card = document.querySelector(`[data-evento-afeicao-id="${id}"]`);
+  if (card) { card.remove(); schedSave(); }
+}
+
+function collectEventosAfeicao() {
+  return [...document.querySelectorAll('.evento-afeicao-card')].map(card => {
+    const id = card.dataset.eventoAfeicaoId;
+    return {
+      id,
+      nome: document.getElementById(`evt_afe_nome_${id}`)?.value || '',
+      percentual: document.getElementById(`evt_afe_percentual_${id}`)?.value || '',
+      dialogo: card.dataset.dialogo || '',
+    };
+  });
+}
+
+function restoreEventosAfeicao(items) {
+  const list = document.getElementById('eventos-afeicao-list');
+  if (!list) return;
+  list.innerHTML = '';
+  eventoAfeicaoCounter = 0;
+  (items || []).forEach(entry => {
+    eventoAfeicaoCounter = Math.max(eventoAfeicaoCounter, parseInt(entry.id, 10) || 0);
+    addEventoAfeicao(entry);
   });
 }
 

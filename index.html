@@ -11,7 +11,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Honorda">
 <link rel="manifest" href="manifest.json">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -132,7 +131,7 @@
     <div class="main-grid">
 
       <!-- COLUNA ESQUERDA: Aptidões -->
-      <div class="aptidoes-col">
+      <div class="aptidoes-col" id="aptidoes-col">
         <div class="col-label">Aptidões</div>
         <div style="display:grid;grid-template-columns:1fr 44px 52px;font-family:var(--ff-head);font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);padding:0 8px 4px;border-bottom:1px solid var(--line);margin-bottom:2px;">
           <span></span><span style="text-align:center;">Valor</span><span style="text-align:center;">Crít.</span>
@@ -177,17 +176,32 @@
       </div><!-- /aptidoes-col -->
 
       <!-- COLUNA CENTRAL -->
-      <div class="center-col">
+      <div class="center-col" id="center-col">
 
-        <!-- Ocupação / Receptáculo -->
+        <!-- Ocupação / Impregnação -->
         <div class="occ-row">
           <div class="field-group">
             <label>Ocupação</label>
             <input type="text" id="ocupacao">
           </div>
           <div class="field-group">
-            <label>Receptáculo</label>
+            <label>Impregnação</label>
             <input type="text" id="receptaculo">
+          </div>
+        </div>
+
+        <!-- Deslocamento (2 + Atletismo cubos, 1 cubo = 1,5m) -->
+        <div class="deslocamento-box" id="deslocamento-box">
+          <div>
+            <div class="deslocamento-label">Deslocamento</div>
+            <div class="deslocamento-formula" id="deslocamento-formula">2 + 0 de Atletismo</div>
+          </div>
+          <div class="deslocamento-values">
+            <span class="deslocamento-value" id="deslocamento_cubos">2</span>
+            <span class="deslocamento-unit">cubos</span>
+            <span class="deslocamento-sep">·</span>
+            <span class="deslocamento-value" id="deslocamento_metros">3</span>
+            <span class="deslocamento-unit">m</span>
           </div>
         </div>
 
@@ -430,9 +444,23 @@
           <div class="panel-title">Marcas Emocionais</div>
           <div class="panel-body"><textarea class="tall-textarea" id="txt_marcasemocionais"></textarea></div>
         </div>
-        <div class="panel">
+        <div class="panel panel-afeicoes-surv">
           <div class="panel-title">Afeições</div>
-          <div class="panel-body"><textarea class="tall-textarea" id="txt_afeicoes"></textarea></div>
+          <div class="panel-body">
+            <div id="afeicoes-list"></div>
+            <div class="acoes-add-row">
+              <button class="btn-add-acao" onclick="addAfeicao()">+ Pessoa</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel panel-eventos-afeicao-surv">
+          <div class="panel-title">Eventos de Afeição</div>
+          <div class="panel-body">
+            <div id="eventos-afeicao-list"></div>
+            <div class="acoes-add-row">
+              <button class="btn-add-acao gold" onclick="addEventoAfeicao()">+ Evento</button>
+            </div>
+          </div>
         </div>
         <div class="panel">
           <div class="panel-title">Ideologias e Crenças</div>

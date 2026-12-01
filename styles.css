@@ -1,6 +1,110 @@
 @charset "UTF-8";
 
 /* ══════════════════════════════════════════════════
+   FONTES LOCAIS (Google Fonts — SIL Open Font License)
+   Hospedadas junto do app para não trocarem quando offline.
+══════════════════════════════════════════════════ */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/cinzel-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/cinzel-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-900-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('./fonts/cinzel-decorative-900-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IM Fell English';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/im-fell-english-regular-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IM Fell English';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/im-fell-english-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/special-elite-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Special Elite';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/special-elite-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ══════════════════════════════════════════════════
    VARIÁVEIS E RESET
 ══════════════════════════════════════════════════ */
 :root {
@@ -749,6 +853,45 @@ input[type="checkbox"] { display: none; }
   text-transform: uppercase;
   color: var(--text-dim);
 }
+
+/* Deslocamento: 2 + Atletismo cubos (1 cubo = 1,5m) */
+.deslocamento-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; min-width: 0;
+  border: 1px solid rgba(154, 112, 32, 0.35);
+  background: linear-gradient(135deg, rgba(154, 112, 32, 0.09), rgba(139, 16, 16, 0.05));
+  padding: 8px 11px;
+}
+.deslocamento-label {
+  font-family: var(--ff-head); font-size: 8px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--text-dim);
+}
+.deslocamento-formula { font-size: 9px; color: var(--text-dim); margin-top: 3px; }
+.deslocamento-values { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; min-width: 0; }
+.deslocamento-value {
+  font-family: var(--ff-italic); font-style: italic; font-size: 19px;
+  line-height: 1; color: var(--gold-light); text-shadow: 0 0 10px var(--gold-glow);
+}
+.deslocamento-unit {
+  font-family: var(--ff-head); font-size: 8px; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-dim);
+}
+.deslocamento-sep { color: var(--line); font-size: 12px; margin: 0 2px; }
+@media (min-width: 901px) {
+  #deslocamento-box { margin-top: 8px; }
+}
+@media (max-width: 600px) {
+  .deslocamento-box { flex-direction: column; align-items: stretch; gap: 5px; }
+  .deslocamento-values { width: 100%; justify-content: flex-start; }
+  .deslocamento-value { font-size: 17px; }
+}
+@media (max-width: 380px) {
+  .deslocamento-box { padding: 6px 8px; }
+  .deslocamento-value { font-size: 15px; }
+  .deslocamento-unit { font-size: 7px; }
+  .deslocamento-sep { margin: 0; }
+}
+
 .deco-divider {
   display: flex; align-items: center; gap: 14px; margin: 4px 0 12px;
 }
@@ -1386,6 +1529,57 @@ input[type="checkbox"] { display: none; }
 .acao-card:hover { border-color: rgba(139,16,16,0.4); }
 .acao-card.ataque { border-left: 3px solid var(--red); }
 .acao-card.habilidade { border-left: 3px solid var(--gold); }
+.afeicao-card,
+.evento-afeicao-card {
+  background: rgba(10, 8, 14, 0.8);
+  border: 1px solid var(--line);
+  border-left: 3px solid rgba(140, 110, 30, 0.75);
+  padding: 5px 8px;
+  margin-bottom: 6px;
+}
+.evento-afeicao-card { border-left-color: rgba(90, 60, 130, 0.8); }
+.afeicao-card:hover,
+.evento-afeicao-card:hover { border-color: rgba(200, 160, 80, 0.46); }
+
+.afeicao-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px 24px;
+  align-items: center;
+  gap: 8px;
+}
+.afeicao-nome-input {
+  min-width: 0; width: 100%; font-size: 13px; font-family: var(--ff-head);
+  color: var(--text-bright); background: transparent; border: none;
+  border-bottom: 1px solid var(--line); padding: 2px 4px;
+}
+.afeicao-nome-input:focus { outline: none; border-bottom-color: var(--red-bright); box-shadow: 0 2px 8px var(--red-glow); }
+.afeicao-percent-wrap {
+  display: flex; align-items: center; gap: 3px; min-width: 0;
+  padding: 2px 6px;
+  border: 1px solid rgba(200, 160, 80, 0.55);
+  background: rgba(154, 112, 32, 0.16);
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.afeicao-percent-wrap:focus-within {
+  border-color: var(--gold-light);
+  background: rgba(154, 112, 32, 0.26);
+  box-shadow: 0 0 8px var(--gold-glow);
+}
+.afeicao-percent-input {
+  flex: 1 1 auto; width: auto; min-width: 0; text-align: center;
+  font-family: var(--ff-head); font-size: 14px; font-weight: 700;
+  color: var(--gold-light); background: transparent; border: none;
+  padding: 2px 0; -moz-appearance: textfield;
+}
+.afeicao-percent-input::-webkit-inner-spin-button,
+.afeicao-percent-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.afeicao-percent-input:focus { outline: none; }
+.afeicao-percent-suffix {
+  font-family: var(--ff-head); font-size: 14px; font-weight: 700;
+  color: var(--gold-light); text-shadow: 0 0 8px var(--gold-glow);
+}
+.afeicao-row .acao-remove-btn { padding: 2px 4px; font-size: 9px; }
+
 .acao-card-header {
   display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
 }
@@ -1758,6 +1952,13 @@ textarea,
   background: rgba(255, 255, 255, 0.045);
   border-bottom-color: var(--line-strong);
   color: var(--text-bright);
+}
+input[type="number"].afeicao-percent-input {
+  background: transparent;
+  border-bottom-color: transparent;
+  color: var(--gold-light);
+  font-size: 14px;
+  text-shadow: 0 0 8px var(--gold-glow);
 }
 
 input::placeholder,
