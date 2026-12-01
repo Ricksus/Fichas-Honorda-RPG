@@ -1544,20 +1544,19 @@ input[type="checkbox"] { display: none; }
 .evento-afeicao-card:hover { border-color: rgba(200, 160, 80, 0.46); }
 
 .afeicao-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px 24px;
-  align-items: center;
-  gap: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
 }
 .afeicao-nome-input {
-  min-width: 0; width: 100%; font-size: 13px; font-family: var(--ff-head);
+  flex: 1 1 140px; min-width: 0; width: auto;
+  font-size: 13px; font-family: var(--ff-head);
   color: var(--text-bright); background: transparent; border: none;
   border-bottom: 1px solid var(--line); padding: 2px 4px;
 }
 .afeicao-nome-input:focus { outline: none; border-bottom-color: var(--red-bright); box-shadow: 0 2px 8px var(--red-glow); }
 .afeicao-percent-wrap {
-  display: flex; align-items: center; gap: 3px; min-width: 0;
-  padding: 2px 6px;
+  flex: 0 0 96px;
+  display: flex; align-items: center; gap: 4px; min-width: 0;
+  padding: 3px 7px;
   border: 1px solid rgba(200, 160, 80, 0.55);
   background: rgba(154, 112, 32, 0.16);
   transition: border-color .2s, background .2s, box-shadow .2s;
@@ -1568,8 +1567,8 @@ input[type="checkbox"] { display: none; }
   box-shadow: 0 0 8px var(--gold-glow);
 }
 .afeicao-percent-input {
-  flex: 1 1 auto; width: auto; min-width: 0; text-align: center;
-  font-family: var(--ff-head); font-size: 14px; font-weight: 700;
+  flex: 1 1 0; width: 0; min-width: 0; text-align: center; line-height: 1;
+  font-family: var(--ff-head); font-size: 15px; font-weight: 700;
   color: var(--gold-light); background: transparent; border: none;
   padding: 2px 0; -moz-appearance: textfield;
 }
@@ -1577,10 +1576,11 @@ input[type="checkbox"] { display: none; }
 .afeicao-percent-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .afeicao-percent-input:focus { outline: none; }
 .afeicao-percent-suffix {
-  font-family: var(--ff-head); font-size: 14px; font-weight: 700;
+  flex: 0 0 auto; line-height: 1;
+  font-family: var(--ff-head); font-size: 15px; font-weight: 700;
   color: var(--gold-light); text-shadow: 0 0 8px var(--gold-glow);
 }
-.afeicao-row .acao-remove-btn { padding: 2px 4px; font-size: 9px; }
+.afeicao-row .acao-remove-btn { flex: 0 0 24px; margin-left: auto; padding: 2px 4px; font-size: 9px; }
 
 .acao-card-header {
   display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
@@ -1816,8 +1816,13 @@ input[type="checkbox"] { display: none; }
   .index-logo-title { font-size: 2rem; }
   .index-body { padding: 16px 16px 40px; }
   .agents-grid { grid-template-columns: 1fr; }
-  .index-actions { flex-direction: row; width: 100%; }
-  .index-actions .btn-primary, .index-actions .btn-secondary { flex: 1; text-align: center; }
+  .index-actions { flex-direction: column; width: 100%; gap: 10px; }
+  .index-actions .btn-primary,
+  .index-actions .btn-secondary {
+    flex: none; width: 100%; text-align: center;
+    min-height: 48px; padding: 12px 16px;
+    font-size: 12px; letter-spacing: 2px; white-space: nowrap;
+  }
   .site-header {
     padding: 10px 14px;
     gap: 8px;
@@ -1928,6 +1933,15 @@ input[type="checkbox"] { display: none; }
   .descontrole-bonus-row { flex-wrap: wrap; justify-content: center; }
 }
 
+@media (max-width: 380px) {
+  .index-actions .btn-primary,
+  .index-actions .btn-secondary {
+    font-size: 11px;
+    letter-spacing: 1px;
+    min-height: 46px;
+  }
+}
+
 /* ══════════════════════════════════════════════════
    REFINAMENTO VISUAL
 ══════════════════════════════════════════════════ */
@@ -1959,7 +1973,7 @@ input[type="number"].afeicao-percent-input {
   background: transparent;
   border-bottom-color: transparent;
   color: var(--gold-light);
-  font-size: 14px;
+  font-size: 15px;
   text-shadow: 0 0 8px var(--gold-glow);
 }
 
