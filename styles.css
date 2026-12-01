@@ -1798,8 +1798,8 @@ input[type="checkbox"] { display: none; }
   .page2-grid { grid-template-columns: 1fr; gap: 12px; }
   .page2-grid > div { display: contents; }
   .panel-habilidades-surv { order: 1; }
-  .panel-energias-surv { order: 2; }
-  .panel-poderes-surv { order: 3; }
+  .panel-poderes-surv { order: 2; }
+  .panel-energias-surv { order: 3; }
   .panel-anatemias-surv { order: 4; }
   .panel-simbolos-surv { order: 5; }
   .page3-grid { grid-template-columns: 1fr; }

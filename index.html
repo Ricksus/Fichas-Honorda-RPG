@@ -377,23 +377,24 @@
             </div>
           </div>
         </div>
-      </div> 
-      <div>
-        <div class="panel mb16 panel-energias-surv">
-          <div class="panel-title">Energias</div>
-          <div class="panel-body">
-            <div id="energias-surv-list"></div>
-            <div class="acoes-add-row">
-              <button class="btn-add-acao" style="border-color:rgba(40,80,140,0.5);color:#6090d0;" onclick="addEnergiaSurv()">+ Energia</button>
-            </div>
-          </div>
-        </div>
         <div class="panel mb16 panel-poderes-surv">
-          <div class="panel-title">Poderes</div>
+          <div class="panel-title">Benefício Impregnação</div>
           <div class="panel-body">
             <div id="poderes-surv-list"></div>
             <div class="acoes-add-row">
-              <button class="btn-add-acao" style="border-color: rgb(105 20 120 / 50%);color: #dd55ff;" onclick="addPoderSurv()">+ Poder</button>
+              <button class="btn-add-acao" style="border-color: rgb(105 20 120 / 50%);color: #dd55ff;" onclick="addPoderSurv()">+ Benefício</button>
+            </div>
+          </div>
+        </div>
+      </div> 
+      <div>
+        <div class="panel mb16 panel-energias-surv">
+          <div class="panel-title">Benefícios Ocupação</div>
+          <div class="panel-body">
+            <div id="energias-surv-list"></div>
+            <div class="acoes-add-row">
+              <button class="btn-add-acao gold" onclick="addEnergiaSurv(null, 'habilidade')">+ Habilidade</button>
+              <button class="btn-add-acao" style="border-color:rgba(40,80,140,0.5);color:#6090d0;" onclick="addEnergiaSurv(null, 'beneficio')">+ Benefício comum</button>
             </div>
           </div>
         </div>
@@ -564,7 +565,7 @@
 
 
         <div class="choque-panel panel-body">
-          <div class="choque-title">⚡ Perturbação</div>
+          <div class="choque-title">Perturbação</div>
           <div class="panel-body">
             <div class="choque-grid">
               <div class="choque-item">

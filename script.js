@@ -1223,7 +1223,7 @@ function removeAvatar() {
 let acaoCounter = 0;
 
 /* ════════════════════════════════════════════════════
-   MINIMIZAR / MAXIMIZAR CARDS (Itens, Habilidades, Energias)
+   MINIMIZAR / MAXIMIZAR CARDS (Itens, Habilidades, Benefícios)
 ════════════════════════════════════════════════════ */
 function headerToggleCollapse(event) {
   if (event.target.closest('input, select, textarea, button')) return;
@@ -1407,50 +1407,56 @@ function restoreHabilidadesSurv(items) {
 }
 
 /* ════════════════════════════════════════════════════
-   ENERGIAS DO SOBREVIVENTE (CARDS)
+   BENEFÍCIOS DE OCUPAÇÃO (CARDS)
+   Mantém a chave antiga __energiasSurv para não perder fichas salvas.
 ════════════════════════════════════════════════════ */
 let energiaSurvCounter = 0;
 
-function addEnergiaSurv(entry) {
+function addEnergiaSurv(entry, tipo) {
+  const list = document.getElementById('energias-surv-list');
+  if (!list) return;
+
+  const cardTipo = entry?.tipo || tipo || 'habilidade';
+  const isHabilidade = cardTipo === 'habilidade';
   const id = entry ? entry.id : ++energiaSurvCounter;
   if (!entry) energiaSurvCounter = Math.max(energiaSurvCounter, id);
-  const list = document.getElementById('energias-surv-list');
+  const descricao = entry?.descricao ?? entry?.efeito ?? '';
+
   const card = document.createElement('div');
-  card.className = 'energia-surv-card';
+  card.className = 'energia-surv-card beneficio-ocupacao-card';
   card.dataset.energiaSurvId = id;
+  card.dataset.tipo = cardTipo;
+
+  const nomeField = isHabilidade ? `
+      <input class="energia-name-input" type="text" id="en_surv_nome_${id}" placeholder="Nome da habilidade..." value="${entry?.nome || ''}">` : '';
+  const custoField = isHabilidade ? `
+      <div class="acao-field-row">
+        <span class="acao-field-label">Custo</span>
+        <input class="acao-field-input" type="text" id="en_surv_custo_${id}" placeholder="Se houver — Ex: 2 PE / 1 Ação" value="${entry?.custo || ''}">
+      </div>` : '';
 
   card.innerHTML = `
     <div class="acao-card-header" onclick="headerToggleCollapse(event)">
       <span class="card-toggle-icon">⌄</span>
-      <span class="energia-type-tag">Energia</span>
-      <input class="energia-name-input" type="text" id="en_surv_nome_${id}" placeholder="Nome da energia..." value="${entry?.nome||''}">
+      <span class="energia-type-tag"${isHabilidade ? '' : ' style="border-color:rgba(90,60,50,0.5);color:var(--text-muted);"'}>${isHabilidade ? 'Habilidade' : 'Benefício comum'}</span>
+      ${nomeField}
       <button class="acao-remove-btn" onclick="removeEnergiaSurv(${id})">✕</button>
     </div>
     <div class="acao-fields">
-      <div class="acao-field-row">
-        <span class="acao-field-label">Custo</span>
-        <input class="acao-field-input" type="text" id="en_surv_custo_${id}" placeholder="Ex: 2 PE / 1 Ação / 1 MD" value="${entry?.custo||''}">
-      </div>
-      <div class="acao-field-row">
-        <span class="acao-field-label">Capacidade</span>
-        <select class="energia-cap-select" id="en_surv_cap_${id}">
-          <option value="">—</option>
-          <option value="1ª Capacidade"${entry?.cap==='1ª Capacidade'?' selected':''}>1ª Capacidade</option>
-          <option value="2ª Capacidade"${entry?.cap==='2ª Capacidade'?' selected':''}>2ª Capacidade</option>
-          <option value="3ª Capacidade"${entry?.cap==='3ª Capacidade'?' selected':''}>3ª Capacidade</option>
-          <option value="4ª Capacidade"${entry?.cap==='4ª Capacidade'?' selected':''}>4ª Capacidade</option>
-        </select>
-      </div>
-      <div style="margin-top:6px;">
-        <div class="energia-efeito-label">Efeito</div>
-        <textarea class="acao-field-input" id="en_surv_efeito_${id}" style="min-height:70px;width:100%;" placeholder="Descreva o efeito...">${entry?.efeito||''}</textarea>
+      ${custoField}
+      <div style="margin-top:${isHabilidade ? '6px' : '0'};">
+        <div class="energia-efeito-label">Descrição</div>
+        <textarea class="acao-field-input" id="en_surv_descricao_${id}" style="min-height:70px;width:100%;" placeholder="${isHabilidade ? 'Descreva a habilidade...' : 'Descreva o benefício...'}">${descricao}</textarea>
       </div>
     </div>`;
 
   list.appendChild(card);
-  card.querySelectorAll('input, textarea, select').forEach(el => el.addEventListener('input', schedSave));
-  card.querySelectorAll('select').forEach(el => el.addEventListener('change', schedSave));
-  if (!entry) { card.querySelector('.energia-name-input').focus(); schedSave(); }
+  card.querySelectorAll('input, textarea').forEach(el => el.addEventListener('input', schedSave));
+  if (!entry) {
+    const focusEl = isHabilidade ? card.querySelector('.energia-name-input') : card.querySelector('textarea');
+    focusEl.focus();
+    schedSave();
+  }
 }
 
 function removeEnergiaSurv(id) {
@@ -1460,14 +1466,14 @@ function removeEnergiaSurv(id) {
 
 function collectEnergiasSurv() {
   const items = [];
-  document.querySelectorAll('.energia-surv-card').forEach(card => {
+  document.querySelectorAll('.beneficio-ocupacao-card').forEach(card => {
     const id = card.dataset.energiaSurvId;
     items.push({
       id,
+      tipo: card.dataset.tipo || 'habilidade',
       nome: document.getElementById(`en_surv_nome_${id}`)?.value || '',
       custo: document.getElementById(`en_surv_custo_${id}`)?.value || '',
-      cap: document.getElementById(`en_surv_cap_${id}`)?.value || '',
-      efeito: document.getElementById(`en_surv_efeito_${id}`)?.value || '',
+      descricao: document.getElementById(`en_surv_descricao_${id}`)?.value || '',
     });
   });
   return items;
@@ -1478,10 +1484,10 @@ function restoreEnergiasSurv(items) {
   if (!list) return;
   list.innerHTML = '';
   energiaSurvCounter = 0;
-  if (!items || !items.length) return;
-  items.forEach(entry => {
-    energiaSurvCounter = Math.max(energiaSurvCounter, parseInt(entry.id) || 0);
-    addEnergiaSurv(entry);
+  (items || []).forEach(entry => {
+    energiaSurvCounter = Math.max(energiaSurvCounter, parseInt(entry.id, 10) || 0);
+    const tipo = entry.tipo || (entry.nome ? 'habilidade' : 'beneficio');
+    addEnergiaSurv({ ...entry, tipo, descricao: entry.descricao ?? entry.efeito ?? '' });
   });
 }
 
@@ -1586,14 +1592,24 @@ function restoreAnatemiasSurv(items) {
 }
 
 /* ════════════════════════════════════════════════════
-   PODERES DO SOBREVIVENTE (CARDS)
+   BENEFÍCIO DE IMPREGNAÇÃO (CARD ÚNICO)
 ═══════════════════════════════════════════════════ */
 let poderSurvCounter = 0;
 
 function addPoderSurv(entry) {
-  const id = entry ? entry.id : ++poderSurvCounter;
-  if (!entry) poderSurvCounter = Math.max(poderSurvCounter, id);
   const list = document.getElementById('poderes-surv-list');
+  if (!list) return;
+
+  const existente = list.querySelector('.poder-surv-card');
+  if (!entry && existente) {
+    (existente.querySelector('.energia-name-input') || existente.querySelector('textarea'))?.focus();
+    return;
+  }
+
+  // Só existe um Benefício de Impregnação por ficha.
+  list.innerHTML = '';
+  poderSurvCounter = 1;
+  const id = entry?.id || 1;
   const card = document.createElement('div');
   card.className = 'poder-surv-card energia-surv-card';
   card.dataset.poderSurvId = id;
@@ -1601,18 +1617,14 @@ function addPoderSurv(entry) {
   card.innerHTML = `
     <div class="acao-card-header" onclick="headerToggleCollapse(event)">
       <span class="card-toggle-icon">⌄</span>
-      <span class="energia-type-tag" style="border-color: rgb(115 0 135 / 50%);color: #dd55ff;background: rgb(129 1 139 / 10%);">Poder</span>
-      <input class="energia-name-input" type="text" id="poder_surv_nome_${id}" placeholder="Nome do poder..." value="${entry?.nome||''}">
+      <span class="energia-type-tag" style="border-color: rgb(115 0 135 / 50%);color: #dd55ff;background: rgb(129 1 139 / 10%);">Benefício</span>
+      <input class="energia-name-input" type="text" id="poder_surv_nome_${id}" placeholder="Nome do benefício..." value="${entry?.nome || ''}">
       <button class="acao-remove-btn" onclick="removePoderSurv(${id})">✕</button>
     </div>
     <div class="acao-fields">
-      <div class="acao-field-row">
-        <span class="acao-field-label">Custo</span>
-        <input class="acao-field-input" type="text" id="poder_surv_custo_${id}" placeholder="Ex: 2 PE / 1 Ação / 1 MD" value="${entry?.custo||''}">
-      </div>
       <div class="acao-field-row" style="align-items:flex-start;">
-        <span class="acao-field-label" style="padding-top:3px;">Efeito</span>
-        <textarea class="acao-field-input" id="poder_surv_efeito_${id}" style="min-height:70px;width:100%;" placeholder="Descreva o efeito do poder...">${entry?.efeito||''}</textarea>
+        <span class="acao-field-label" style="padding-top:3px;">Descrição</span>
+        <textarea class="acao-field-input" id="poder_surv_descricao_${id}" style="min-height:70px;width:100%;" placeholder="Descreva o benefício da impregnação...">${entry?.descricao ?? entry?.efeito ?? ''}</textarea>
       </div>
     </div>`;
 
@@ -1633,8 +1645,7 @@ function collectPoderesSurv() {
     items.push({
       id,
       nome: document.getElementById(`poder_surv_nome_${id}`)?.value || '',
-      custo: document.getElementById(`poder_surv_custo_${id}`)?.value || '',
-      efeito: document.getElementById(`poder_surv_efeito_${id}`)?.value || '',
+      descricao: document.getElementById(`poder_surv_descricao_${id}`)?.value || '',
     });
   });
   return items;
@@ -1645,10 +1656,9 @@ function restorePoderesSurv(items) {
   if (!list) return;
   list.innerHTML = '';
   poderSurvCounter = 0;
-  if (!items || !items.length) return;
-  items.forEach(entry => {
-    poderSurvCounter = Math.max(poderSurvCounter, parseInt(entry.id) || 0);
-    addPoderSurv(entry);
+  (items || []).slice(0, 1).forEach(entry => {
+    poderSurvCounter = Math.max(poderSurvCounter, parseInt(entry.id, 10) || 0);
+    addPoderSurv({ ...entry, descricao: entry.descricao ?? entry.efeito ?? '' });
   });
 }
 
