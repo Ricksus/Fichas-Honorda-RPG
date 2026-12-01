@@ -34,8 +34,6 @@ const APTIDAO_BASE_TECNICA = {
   'Tecnologia': 'mental', 'Truques': 'destreza'
 };
 
-const ATLETISMO_TEC_INDEX = TECNICAS.indexOf('Atletismo');
-
 const APTIDAO_BASE_RESISTENCIA = {
   bloqueio: 'fisico', esquiva: 'destreza', revidar: '', constituicao: 'fisico',
   emocional: 'mental', obscura: 'mental'
@@ -532,13 +530,13 @@ function recalcDeslocamento() {
   const formulaEl = document.getElementById('deslocamento-formula');
   if (!cubosEl || !metrosEl || !formulaEl) return;
 
-  const atletismo = parseInt(document.getElementById(`tec_${ATLETISMO_TEC_INDEX}`)?.value, 10) || 0;
-  const cubos = 2 + atletismo;
+  const reflexos = parseInt(document.getElementById('apt_destreza')?.value, 10) || 0;
+  const cubos = 4 + reflexos;
   const metros = cubos * 1.5;
 
   cubosEl.textContent = cubos;
   metrosEl.textContent = metros.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  formulaEl.textContent = `2 + ${atletismo} de Atletismo = ${cubos} cubos × 1,5m`;
+  formulaEl.textContent = `4 + ${reflexos} de Reflexos = ${cubos} cubos × 1,5m`;
   schedSave();
 }
 
@@ -896,8 +894,11 @@ document.getElementById('screen-sheet').addEventListener('blur', e => {
     // Trigger recalc if needed
     const id = el.id;
     if (['apt_fisico','res_constituicao'].includes(id)) recalcAll();
-    else if (['apt_destreza','apt_mental','apt_presenca'].includes(id)) { recalcCrit(id); if (id === 'apt_mental') recalcFadiga(); }
-    else if (id === `tec_${ATLETISMO_TEC_INDEX}`) recalcDeslocamento();
+    else if (['apt_destreza','apt_mental','apt_presenca'].includes(id)) {
+      recalcCrit(id);
+      if (id === 'apt_destreza') recalcDeslocamento();
+      if (id === 'apt_mental') recalcFadiga();
+    }
     schedSave();
   }
 }, true); // capture phase so we catch it before it bubbles
@@ -921,13 +922,13 @@ document.getElementById('screen-sheet').addEventListener('input', e => {
     if (['apt_fisico','res_constituicao'].includes(id)) recalcAll();
     else if (['apt_destreza','apt_mental','apt_presenca'].includes(id)) {
       recalcCrit(id);
+      if (id === 'apt_destreza') recalcDeslocamento();
       if (id === 'apt_mental') recalcFadiga();
     }
     else if (['c_apt_fisico','c_apt_destreza','c_apt_mental','c_apt_presenca'].includes(id)) {
       recalcCreatureCrit(id);
     }
     else if (id === 'descontrole_bonus_manual') recalcFadiga();
-    else if (id === `tec_${ATLETISMO_TEC_INDEX}`) recalcDeslocamento();
     else schedSave();
   }
 });

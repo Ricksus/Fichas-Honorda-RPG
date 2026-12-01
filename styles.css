@@ -856,7 +856,7 @@ input[type="checkbox"] { display: none; }
   color: var(--text-dim);
 }
 
-/* Deslocamento: 2 + Atletismo cubos (1 cubo = 1,5m) */
+/* Deslocamento: 4 + Reflexos cubos (1 cubo = 1,5m) */
 .deslocamento-box {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   flex-wrap: wrap; min-width: 0;
